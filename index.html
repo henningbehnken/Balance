@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cora & Resy: Interdimensional Balance C-137</title>
-    <!-- Sci-Fi Cartoon Fonts -->
+    <title>Cora &amp; Lazy: High Voltage C-137</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Grotesk:wght@700;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -41,36 +42,37 @@
             touch-action: none;
         }
 
-        /* Top HUD im Comic-Look */
+        /* Top HUD */
         #hud {
             width: 100%;
-            max-width: 640px;
-            padding: 12px 16px;
+            max-width: 780px;
+            padding: 10px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            z-index: 10;
+            z-index: 25;
         }
 
         .stat-box {
             background: var(--panel-bg);
             border: 3px solid var(--ink-black);
-            box-shadow: 3px 3px 0px var(--portal-green);
-            padding: 6px 12px;
+            box-shadow: 4px 4px 0px var(--portal-green);
+            padding: 5px 10px;
             border-radius: 12px;
             display: flex;
             flex-direction: column;
-            min-width: 84px;
+            min-width: 82px;
+            pointer-events: none;
         }
 
         .stat-box.right {
-            box-shadow: 3px 3px 0px var(--portal-cyan);
+            box-shadow: 4px 4px 0px var(--portal-cyan);
             align-items: flex-end;
         }
 
         .stat-label {
-            font-size: 0.65rem;
+            font-size: 0.64rem;
             text-transform: uppercase;
             letter-spacing: 0.08em;
             color: var(--portal-lime);
@@ -90,7 +92,16 @@
             align-items: center;
             gap: 6px;
             flex: 1;
-            max-width: 220px;
+            max-width: 390px;
+            min-width: 0;
+        }
+
+        .hud-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
         }
 
         #combo-badge {
@@ -98,31 +109,60 @@
             border: 3px solid var(--ink-black);
             box-shadow: 3px 3px 0px var(--ink-black);
             color: var(--ink-black);
-            padding: 3px 10px;
+            padding: 4px 10px;
             border-radius: 99px;
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
+            text-align: center;
             white-space: nowrap;
-            transition: transform 0.15s ease, background-color 0.2s ease;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
         }
 
-        #combo-badge.resy-mode {
+        #combo-badge.lazy-mode {
             background: var(--acid-yellow);
         }
 
-        /* Toxic Portal Wasserwaage */
+        #voice-toggle-btn {
+            background: var(--portal-cyan);
+            border: 3px solid var(--ink-black);
+            box-shadow: 3px 3px 0px var(--ink-black);
+            color: var(--ink-black);
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 0.72rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            pointer-events: auto;
+        }
+
+        #voice-toggle-btn.muted {
+            background: #33294d;
+            color: #cbd5e1;
+        }
+
+        #voice-toggle-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--ink-black);
+        }
+
+        /* Spirit Level / Wasserwaage */
         #level-container {
-            width: 100%;
-            max-width: 180px;
-            height: 16px;
+            width: 168px;
+            height: 15px;
             background: #1c1136;
             border: 3px solid var(--ink-black);
             box-shadow: 3px 3px 0px var(--ink-black);
             border-radius: 99px;
             position: relative;
             overflow: hidden;
+            pointer-events: none;
         }
 
         #level-sweetspot {
@@ -141,39 +181,66 @@
             top: 1px;
             left: 50%;
             width: 12px;
-            height: 8px;
+            height: 7px;
             border-radius: 50%;
             background: #ffffff;
             border: 2px solid var(--ink-black);
             transform: translateX(-50%);
         }
 
-        /* Haupt-Canvas */
+        /* Alert Banner */
+        .floating-banner {
+            position: fixed;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1deg);
+            background: var(--slime-pink);
+            border: 3px solid var(--ink-black);
+            box-shadow: 5px 5px 0px var(--ink-black);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            pointer-events: none;
+            text-align: center;
+            max-width: 94vw;
+        }
+
+        .floating-banner.visible {
+            opacity: 1;
+        }
+
+        /* Full-Screen Canvas */
         #gameCanvas {
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             z-index: 1;
-            cursor: ew-resize;
+            display: block;
         }
 
-        /* Untere Steuerleiste */
+        /* Bottom Controls */
         #bottom-bar {
             width: 100%;
-            max-width: 640px;
+            max-width: 780px;
             padding: 14px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            z-index: 10;
+            z-index: 15;
         }
 
         .btn-group-left {
             display: flex;
             gap: 8px;
+            align-items: center;
         }
 
         .btn-small {
@@ -181,18 +248,23 @@
             border: 3px solid var(--ink-black);
             box-shadow: 3px 3px 0px var(--ink-black);
             color: #ffffff;
-            padding: 8px 12px;
+            padding: 9px 13px;
             border-radius: 10px;
-            font-size: 0.78rem;
+            font-size: 0.82rem;
             font-weight: 900;
             cursor: pointer;
             text-transform: uppercase;
-            transition: transform 0.1s;
         }
 
         .btn-small.cyan {
             background: var(--portal-cyan);
             color: var(--ink-black);
+        }
+
+        .btn-small.boost {
+            background: var(--portal-green);
+            color: var(--ink-black);
+            display: none;
         }
 
         .btn-small:active {
@@ -201,36 +273,35 @@
         }
 
         #control-hint {
-            background: rgba(18, 11, 36, 0.9);
+            background: rgba(18, 11, 36, 0.92);
             border: 2px solid var(--ink-black);
             box-shadow: 2px 2px 0px var(--ink-black);
             padding: 6px 10px;
             border-radius: 8px;
-            font-size: 0.72rem;
-            font-weight: 800;
+            font-size: 0.74rem;
+            font-weight: 700;
             color: var(--portal-cyan);
-            text-align: right;
         }
 
-        /* Overlays (Start & Game Over) */
+        /* Overlays */
         .overlay {
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at center, rgba(24, 12, 54, 0.88) 0%, rgba(7, 4, 18, 0.96) 100%);
+            background: radial-gradient(circle at center, rgba(24, 12, 54, 0.9) 0%, rgba(7, 4, 18, 0.97) 100%);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            z-index: 50;
+            z-index: 60;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 14px;
             text-align: center;
             overflow-y: auto;
         }
 
         .overlay.hidden {
-            display: none;
+            display: none !important;
         }
 
         .card {
@@ -238,14 +309,27 @@
             border: 4px solid var(--ink-black);
             box-shadow: 8px 8px 0px var(--portal-green);
             border-radius: 20px;
-            padding: 20px;
+            padding: 18px;
             width: 100%;
-            max-width: 440px;
-            margin: auto;
+            max-width: 470px;
         }
 
         .card.gameover-card {
             box-shadow: 8px 8px 0px var(--slime-pink);
+        }
+
+        .dimension-tag {
+            display: inline-block;
+            background: var(--slime-pink);
+            color: #fff;
+            border: 2px solid var(--ink-black);
+            font-size: 0.68rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            transform: rotate(-1.5deg);
         }
 
         .title-sci {
@@ -256,38 +340,81 @@
             -webkit-text-stroke: 1.5px var(--ink-black);
             text-shadow: 3px 3px 0px var(--portal-green), -1px -1px 0px var(--ink-black);
             line-height: 1.05;
-            margin-bottom: 8px;
-        }
-
-        .dimension-tag {
-            display: inline-block;
-            background: var(--slime-pink);
-            color: #ffffff;
-            border: 2px solid var(--ink-black);
-            box-shadow: 2px 2px 0px var(--ink-black);
-            font-size: 0.7rem;
-            font-weight: 900;
-            padding: 3px 10px;
-            border-radius: 6px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-            transform: rotate(-1.5deg);
+            margin-bottom: 6px;
         }
 
         .subtitle {
-            font-size: 0.85rem;
-            color: #e2e8f0;
-            margin-bottom: 16px;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            margin-bottom: 12px;
             line-height: 1.35;
             font-weight: 700;
         }
 
-        /* Charakterauswahl */
+        /* Mode Selector Cards */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .mode-card {
+            background: #211545;
+            border: 3px solid var(--ink-black);
+            box-shadow: 4px 4px 0px var(--ink-black);
+            color: #cbd5e1;
+            padding: 11px 8px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            text-align: center;
+        }
+
+        .mode-card .mode-icon {
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+
+        .mode-card .mode-title {
+            font-size: 0.82rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .mode-card .mode-sub {
+            font-size: 0.68rem;
+            font-weight: 700;
+            opacity: 0.88;
+        }
+
+        .mode-card.active[data-mode="runner"] {
+            background: #382a10;
+            border-color: var(--acid-yellow);
+            color: var(--acid-yellow);
+            box-shadow: 4px 4px 0px var(--acid-yellow), 0 0 18px rgba(255, 230, 0, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .mode-card.active[data-mode="balance"] {
+            background: #143628;
+            border-color: var(--portal-green);
+            color: var(--portal-green);
+            box-shadow: 4px 4px 0px var(--portal-green), 0 0 18px rgba(57, 255, 20, 0.35);
+            transform: translateY(-2px);
+        }
+
+        /* Character Selector */
         .cat-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px;
+            gap: 10px;
+            margin-bottom: 14px;
         }
 
         .cat-option {
@@ -295,9 +422,9 @@
             border: 3px solid var(--ink-black);
             box-shadow: 4px 4px 0px var(--ink-black);
             border-radius: 14px;
-            padding: 10px 8px;
+            padding: 9px;
             cursor: pointer;
-            transition: transform 0.15s, background-color 0.15s;
+            transition: transform 0.15s;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -310,7 +437,7 @@
             transform: translateY(-2px);
         }
 
-        .cat-option.selected[data-cat="resy"] {
+        .cat-option.selected[data-cat="lazy"] {
             background: #382a10;
             border-color: var(--acid-yellow);
             box-shadow: 4px 4px 0px var(--acid-yellow);
@@ -319,44 +446,48 @@
 
         .cat-name {
             font-weight: 900;
-            font-size: 1.15rem;
-            margin-top: 4px;
+            font-size: 1.05rem;
+            margin-top: 2px;
             text-transform: uppercase;
             text-shadow: 2px 2px 0px var(--ink-black);
         }
 
         .cat-tag {
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-top: 2px;
+            letter-spacing: 0.04em;
+            margin-top: 1px;
             font-weight: 900;
         }
 
         .cat-desc {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: #e2e8f0;
-            margin-top: 6px;
+            margin-top: 4px;
             line-height: 1.25;
         }
 
         .btn-primary {
             width: 100%;
-            padding: 14px;
+            padding: 13px;
             border: 3px solid var(--ink-black);
             box-shadow: 4px 4px 0px var(--ink-black);
             border-radius: 12px;
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             font-weight: 900;
             text-transform: uppercase;
             cursor: pointer;
             background: var(--portal-green);
             color: var(--ink-black);
-            margin-bottom: 10px;
-            transition: transform 0.1s;
+            margin-bottom: 8px;
         }
 
-        .btn-primary.resy-btn {
+        .btn-primary.runner-active {
+            background: var(--acid-yellow);
+            box-shadow: 4px 4px 0px var(--slime-pink);
+        }
+
+        .btn-primary.lazy-btn:not(.runner-active) {
             background: var(--acid-yellow);
         }
 
@@ -367,56 +498,47 @@
 
         .btn-secondary {
             width: 100%;
-            padding: 11px;
+            padding: 10px;
             border: 3px solid var(--ink-black);
             box-shadow: 3px 3px 0px var(--ink-black);
             border-radius: 12px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 900;
             text-transform: uppercase;
             cursor: pointer;
             background: var(--portal-cyan);
             color: var(--ink-black);
-            transition: transform 0.1s;
+            margin-bottom: 8px;
         }
 
-        .btn-secondary:active {
-            transform: translate(2px, 2px);
-            box-shadow: 1px 1px 0px var(--ink-black);
+        .btn-tertiary {
+            width: 100%;
+            padding: 10px;
+            border: 3px solid var(--ink-black);
+            box-shadow: 3px 3px 0px var(--ink-black);
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            background: var(--toxic-purple);
+            color: #ffffff;
         }
 
         .score-summary {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
-            margin: 14px 0 18px 0;
+            margin: 12px 0 16px 0;
         }
 
-        /* Warnbanner für Plumbus-Laser */
-        #alert-banner {
-            position: fixed;
-            top: 76px;
-            left: 50%;
-            transform: translateX(-50%) rotate(-1deg);
-            background: var(--slime-pink);
-            border: 3px solid var(--ink-black);
-            box-shadow: 4px 4px 0px var(--ink-black);
-            color: #ffffff;
-            padding: 6px 16px;
-            border-radius: 10px;
-            font-size: 0.78rem;
-            font-weight: 900;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            z-index: 15;
-            opacity: 0;
-            transition: opacity 0.2s;
-            pointer-events: none;
-            white-space: nowrap;
-        }
-
-        #alert-banner.visible {
-            opacity: 1;
+        @media (max-width: 460px) {
+            .title-sci { font-size: 1.85rem; }
+            #level-container { width: 126px; }
+            .stat-box { min-width: 68px; padding: 5px 7px; }
+            .stat-value { font-size: 1.08rem; }
+            #combo-badge { font-size: 0.65rem; padding: 4px 7px; }
+            #voice-toggle-btn { font-size: 0.65rem; padding: 4px 7px; }
         }
     </style>
 </head>
@@ -425,144 +547,234 @@
     <!-- TOP HUD -->
     <div id="hud">
         <div class="stat-box">
-            <span class="stat-label">Schmeckles</span>
+            <span class="stat-label" id="score-label">Volt-XP</span>
             <span class="stat-value" id="score-display">0</span>
         </div>
 
         <div class="hud-center">
-            <div id="combo-badge">1.0x PORTAL-FLOW</div>
-            <div id="level-container">
+            <div class="hud-top-row">
+                <div id="combo-badge">SEKTOR 1: STROMSTÄRKE</div>
+                <button type="button" id="voice-toggle-btn" title="Sprachausgabe ein-/ausschalten">🔊 VOICE AN</button>
+            </div>
+            <div id="level-container" style="display: none;">
                 <div id="level-sweetspot"></div>
                 <div id="level-bubble"></div>
             </div>
         </div>
 
         <div class="stat-box right">
-            <span class="stat-label">Zeit C-137</span>
-            <span class="stat-value" id="time-display">0.0s</span>
+            <span class="stat-label" id="right-label">Strecke</span>
+            <span class="stat-value" id="time-display">0m</span>
         </div>
     </div>
 
-    <div id="alert-banner">☢️ PLUMBUS-LASER! GEGENHALTEN!</div>
+    <!-- ALERT BANNER -->
+    <div id="alert-banner" class="floating-banner">☢️ PLUMBUS-LASER! GEGENHALTEN!</div>
 
-    <!-- HAUPT-CANVAS -->
+    <!-- MAIN GAME CANVAS -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- UNTERE STEUERLEISTE -->
+    <!-- BOTTOM CONTROLS -->
     <div id="bottom-bar">
         <div class="btn-group-left">
-            <button class="btn-small" id="recalibrate-btn">⌖ Nullpunkt</button>
-            <button class="btn-small cyan" id="sound-toggle-btn">🔊 Ton</button>
+            <button type="button" class="btn-small" id="recalibrate-btn" style="display: none;">⌖ Nullpunkt</button>
+            <button type="button" class="btn-small boost" id="jump-btn" style="display: inline-block;">⚡ Sprung (2x)</button>
+            <button type="button" class="btn-small cyan" id="sound-toggle-btn">🔊 SFX</button>
         </div>
-        <div id="control-hint">Steuerung: Touch / Maus</div>
+        <div id="control-hint">Tippen / Space = Doppelsprung</div>
     </div>
 
-    <!-- START & CHARAKTER-AUSWAHL OVERLAY -->
+    <!-- START OVERLAY -->
     <div class="overlay" id="start-overlay">
         <div class="card">
             <div class="dimension-tag">Dimension C-137 // Wubba Lubba Dub Dub</div>
-            <div class="title-sci">CORA &amp; RESY<br>PORTAL BALANCE</div>
-            <p class="subtitle">Surfe auf dem Anti-Grav-Deck über dem Säure-Portal! Bleib im grünen Bereich (±3°) für Mega-Multis und widerstehe Plasma-Böen.</p>
+            <div class="title-sci">CORA &amp; LAZY<br>HIGH VOLTAGE C-137</div>
 
+            <!-- Mode Selector Cards (Default: High Voltage Dash) -->
+            <div class="mode-grid">
+                <button type="button" class="mode-card active" data-mode="runner" id="mode-runner-btn">
+                    <span class="mode-icon">⚡</span>
+                    <span class="mode-title">HIGH VOLTAGE DASH</span>
+                    <span class="mode-sub">E-Lehre 9. Kl. • Slow-Mo &amp; Voice</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="balance" id="mode-balance-btn">
+                    <span class="mode-icon">⚖️</span>
+                    <span class="mode-title">PORTAL BALANCE</span>
+                    <span class="mode-sub">Gyro &amp; Hover-Deck</span>
+                </button>
+            </div>
+
+            <p class="subtitle" id="mode-description">
+                Brezel durch 4 Elektrizitäts-Sektoren der 9. Klasse! Bei jedem Volt-Orb aktiviert sich 2,5s Zeitlupe + Sprechblase (und Voice auf dem Handy).
+            </p>
+
+            <!-- Character Selector -->
             <div class="cat-grid">
-                <!-- Cora -->
                 <div class="cat-option selected" data-cat="cora" id="select-cora">
-                    <canvas id="preview-cora" width="84" height="84"></canvas>
+                    <canvas id="preview-cora" width="82" height="82"></canvas>
                     <div class="cat-name" style="color: var(--portal-green);">Cora</div>
                     <div class="cat-tag" style="color: var(--portal-cyan);">Mad Scientist // Pro</div>
-                    <div class="cat-desc">Laborkittel &amp; stachelige Rick-Haare. Super agil, extrem bissig!</div>
+                    <div class="cat-desc">Laborkittel, Neon-Visor &amp; blaue Stachelhaare. Agil mit hohem Doppelsprung!</div>
                 </div>
 
-                <!-- Resy -->
-                <div class="cat-option" data-cat="resy" id="select-resy">
-                    <canvas id="preview-resy" width="84" height="84"></canvas>
-                    <div class="cat-name" style="color: var(--acid-yellow);">Resy</div>
+                <div class="cat-option" data-cat="lazy" id="select-lazy">
+                    <canvas id="preview-lazy" width="82" height="82"></canvas>
+                    <div class="cat-name" style="color: var(--acid-yellow);">Lazy</div>
                     <div class="cat-tag" style="color: var(--slime-pink);">Sidekick // Flow</div>
-                    <div class="cat-desc">Gelbes Morty-Shirt &amp; kühler Kopf. Stabilisiert auch fiese Böen.</div>
+                    <div class="cat-desc">Gelber Oversize-Hoodie, lila Beanie &amp; ruhiger Schwerpunkt.</div>
                 </div>
             </div>
 
-            <button class="btn-primary" id="start-sensor-btn">📱 Mit Handy-Gyro starten</button>
-            <button class="btn-secondary" id="start-touch-btn">👆 Mit Touch / Maus spielen</button>
+            <button type="button" class="btn-primary runner-active" id="start-sensor-btn">⚡ HIGH VOLTAGE DASH STARTEN</button>
+            <button type="button" class="btn-secondary" id="start-touch-btn" style="display: none;">👆 PORTAL BALANCE (TOUCH / MAUS)</button>
         </div>
     </div>
 
     <!-- GAME OVER OVERLAY -->
     <div class="overlay hidden" id="gameover-overlay">
         <div class="card gameover-card">
-            <div class="dimension-tag" style="background: var(--acid-yellow); color: #000;">DIMENSION KOLLABIERT</div>
-            <div class="title-sci" style="color: var(--slime-pink); text-shadow: 3px 3px 0px var(--acid-yellow);">INS PORTAL GEFALLEN!</div>
-            <p class="subtitle" id="gameover-reason">Das Hover-Board ist in Dimension X-99 abgedriftet.</p>
+            <div class="dimension-tag" style="background: var(--acid-yellow); color: #000;" id="gameover-tag">HOCHSPANNUNGS-KURZSCHLUSS</div>
+            <div class="title-sci" style="color: var(--slime-pink); text-shadow: 3px 3px 0px var(--acid-yellow);" id="gameover-title">DURCHGEBRANNT!</div>
+            <p class="subtitle" id="gameover-reason">Kurzschluss im Stromkreis!</p>
 
             <div class="score-summary">
                 <div class="stat-box">
-                    <span class="stat-label">Schmeckles</span>
+                    <span class="stat-label" id="final-score-label">Volt-XP</span>
                     <span class="stat-value" id="final-score">0</span>
                 </div>
                 <div class="stat-box right">
-                    <span class="stat-label">Rekordzeit</span>
-                    <span class="stat-value" id="best-time">0.0s</span>
+                    <span class="stat-label" id="best-label">Rekord-Strecke</span>
+                    <span class="stat-value" id="best-time">0m</span>
                 </div>
             </div>
 
-            <button class="btn-primary" id="restart-btn">↻ Neues Portal öffnen</button>
-            <button class="btn-secondary" id="change-cat-btn">Charakter wechseln</button>
+            <button type="button" class="btn-primary runner-active" id="restart-btn">↻ Nochmal versuchen</button>
+            <button type="button" class="btn-secondary" id="switch-mode-gameover-btn">⚖️ Modus wechseln</button>
+            <button type="button" class="btn-tertiary" id="change-cat-btn">Charakter wechseln</button>
         </div>
     </div>
 
     <script>
         /**
-         * CORA & RESY: INTERDIMENSIONAL BALANCE C-137
-         * Sci-Fi Cartoon Balance Board Simulation mit Web Audio Synth,
-         * 2D-Vektor-Illustrationen und Gyro-/Touch-/Maus-/Tastatur-Steuerung.
+         * CORA & LAZY: HIGH VOLTAGE C-137
+         * Bug-free single-file HTML5 Canvas game with explicit animationFrameId management,
+         * sandbox-safe Web Audio & Web Speech synthesis, 2.5s Slow-Mo + Comic Speech Bubbles
+         * for 9th-grade Gymnasium Electricity formulas, and Portal Balance mode.
          */
 
-        // --- WEB AUDIO SYNTH ENGINE ---
+        // --- SANDBOX-SAFE WEB AUDIO API SCI-FI SYNTHESIZER ---
         class SoundFX {
             constructor() {
                 this.ctx = null;
                 this.muted = false;
             }
             init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) this.ctx = new AudioContext();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
+                try {
+                    if (!this.ctx) {
+                        const AudioContext = window.AudioContext || window.webkitAudioContext;
+                        if (AudioContext) this.ctx = new AudioContext();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                } catch (e) {}
             }
             playTone(freq, type, duration, vol = 0.08, slideTo = null) {
                 if (this.muted || !this.ctx) return;
                 try {
+                    const now = this.ctx.currentTime;
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
                     osc.type = type;
-                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    osc.frequency.setValueAtTime(freq, now);
                     if (slideTo) {
-                        osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
                     }
-                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
                     osc.connect(gain);
                     gain.connect(this.ctx.destination);
-                    osc.start();
-                    osc.stop(this.ctx.currentTime + duration);
+                    osc.start(now);
+                    osc.stop(now + duration);
                 } catch (e) {}
             }
             playComboUp(mult) {
-                this.playTone(300 + mult * 110, 'sawtooth', 0.22, 0.06, 600 + mult * 140);
+                this.playTone(300 + mult * 110, 'sawtooth', 0.22, 0.06, 620 + mult * 140);
             }
             playLaser() {
                 this.playTone(980, 'square', 0.18, 0.05, 220);
             }
             playCrash() {
-                this.playTone(180, 'sawtooth', 0.55, 0.14, 38);
+                this.playTone(180, 'sawtooth', 0.45, 0.14, 38);
             }
         }
         const sfx = new SoundFX();
 
-        // --- RESPONSIVE CANVAS SETUP ---
+        // --- SANDBOX-SAFE WEB SPEECH API (GERMAN VOICE NARRATION) ---
+        class VoiceNarrator {
+            constructor() {
+                this.enabled = true;
+                this.supported = false;
+                this.germanVoice = null;
+                this.unlocked = false;
+
+                try {
+                    if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+                        this.supported = true;
+                        this.loadVoices();
+                        window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
+                    }
+                } catch (e) {
+                    this.supported = false;
+                }
+            }
+
+            loadVoices() {
+                if (!this.supported) return;
+                try {
+                    const voices = window.speechSynthesis.getVoices() || [];
+                    this.germanVoice =
+                        voices.find(v => v.lang === 'de-DE' && (v.name.includes('Google') || v.name.includes('Anna') || v.name.includes('Natural'))) ||
+                        voices.find(v => v.lang && v.lang.startsWith('de')) ||
+                        null;
+                } catch (e) {}
+            }
+
+            unlock() {
+                if (!this.supported || this.unlocked) return;
+                try {
+                    const u = new SpeechSynthesisUtterance('');
+                    u.lang = 'de-DE';
+                    u.volume = 0;
+                    window.speechSynthesis.speak(u);
+                    this.unlocked = true;
+                } catch (e) {}
+            }
+
+            speak(text, character = 'cora') {
+                if (!this.enabled || !this.supported || !text) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.lang = 'de-DE';
+                    if (this.germanVoice) u.voice = this.germanVoice;
+                    u.pitch = character === 'cora' ? 1.18 : 0.88;
+                    u.rate = character === 'cora' ? 1.06 : 0.96;
+                    u.volume = 1.0;
+                    window.speechSynthesis.speak(u);
+                } catch (e) {}
+            }
+
+            stop() {
+                if (!this.supported) return;
+                try {
+                    window.speechSynthesis.cancel();
+                } catch (e) {}
+            }
+        }
+        const narrator = new VoiceNarrator();
+
+        // --- CANVAS & HIGH-DPI SETUP ---
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -571,63 +783,155 @@
             canvas.width = window.innerWidth * dpr;
             canvas.height = window.innerHeight * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            if (!isPlaying) renderScene();
         }
         window.addEventListener('resize', resize);
+        resize();
 
-        // --- CHARAKTER PROFILE ---
+        // --- CHARACTER DEFINITIONS ---
         const CAT_STATS = {
             cora: {
-                name: 'Cora (C-137)',
+                name: 'Cora (Mad Scientist)',
                 accent: '#39ff14',
                 secondary: '#00f0ff',
-                gravity: 0.00148,
+                gravity: 0.00142,
                 controlPower: 0.00215,
-                damping: 0.965,
-                distractionSensitivity: 1.25
+                damping: 0.962,
+                distractionSensitivity: 1.22
             },
-            resy: {
-                name: 'Resy (Sidekick)',
+            lazy: {
+                name: 'Lazy (Sidekick)',
                 accent: '#ffe600',
                 secondary: '#ff2a85',
-                gravity: 0.00106,
+                gravity: 0.00102,
                 controlPower: 0.00158,
-                damping: 0.955,
-                distractionSensitivity: 0.85
+                damping: 0.952,
+                distractionSensitivity: 0.82
             }
         };
 
         let selectedCat = 'cora';
+        let selectedMode = 'runner'; // Default: High Voltage Dash (E-Lehre 9. Kl.)
         let controlMode = 'touch';
         let isPlaying = false;
+        let animationFrameId = null;
+        let animTime = 0;
 
-        // Physik-Variablen
+        // --- MODE 1: PORTAL BALANCE STATE ---
         let boardAngle = 0;
         let angularVelocity = 0;
         const MAX_ANGLE = 0.48;
-        const SWEET_SPOT = 0.055; // ~3.1 Grad
+        const SWEET_SPOT = 0.055; // ~3.1 degrees
 
-        // Eingaben
         let rawGamma = 0;
         let zeroGamma = 0;
-        let sensorDetected = false;
         let touchInput = 0;
+        let smoothedInput = 0;
         let isDragging = false;
         let dragStartX = 0;
 
-        // Spielstand & Highscore
         let elapsedTime = 0;
         let score = 0;
         let sweetSpotTime = 0;
         let multiplier = 1.0;
-        let bestTime = parseFloat(localStorage.getItem('bb_rm_best_time') || '0');
 
-        // Störungen & Partikel
+        let bestBalanceTime = 0;
+        let bestRunnerDist = 0;
+        try {
+            bestBalanceTime = parseFloat(localStorage.getItem('bb_rm_best_time') || '0') || 0;
+            bestRunnerDist = parseInt(localStorage.getItem('bb_rm_best_dist') || '0', 10) || 0;
+        } catch (e) {}
+
         let windForce = 0;
         let laserActive = false;
         let laserSide = 1;
         let laserTimer = 0;
         let nextEventTime = 4.5;
+
+        // --- MODE 2: HIGH VOLTAGE DASH (ELEKTRIZITÄTSLEHRE 9. KLASSE) STATE ---
+        const runner = {
+            x: 95,
+            y: 0,
+            vy: 0,
+            jumpsLeft: 2,
+            maxJumps: 2,
+            speed: 315,
+            distance: 0,
+            zoneIndex: 0,
+            lastAnnouncedZone: -1,
+            nextObstacleDist: 380,
+            nextOrbDist: 175,
+            slowMoTimer: 0,       // 2.5 seconds slow-motion (35% speed) when collecting a formula orb
+            activeBubble: null,   // { formula, rule } displayed in comic speech bubble above Cora/Lazy
+            shockwaveTimer: 0,
+            flipAngle: 0
+        };
+
+        const VOLTAGE_SECTORS = [
+            {
+                name: 'SEKTOR 1: STROMSTÄRKE (I = Q / t)',
+                spoken: 'Sektor 1: Stromstärke! I gleich Q durch t.',
+                bgTop: '#160b36',
+                accent: '#00f0ff',
+                ground: '#0f1f38'
+            },
+            {
+                name: 'SEKTOR 2: OHMSCHES GESETZ (U = R · I)',
+                spoken: 'Sektor 2: Ohmsches Gesetz! U gleich R mal I.',
+                bgTop: '#142b1c',
+                accent: '#39ff14',
+                ground: '#132e20'
+            },
+            {
+                name: 'SEKTOR 3: SCHALTUNGEN (R_ges & 1/R_par)',
+                spoken: 'Sektor 3: Reihen- und Parallelschaltung!',
+                bgTop: '#2e0b36',
+                accent: '#ff2a85',
+                ground: '#2a1036'
+            },
+            {
+                name: 'SEKTOR 4: LEISTUNG & ENERGIE (P = U · I)',
+                spoken: 'Sektor 4: Elektrische Leistung und Energie! P gleich U mal I.',
+                bgTop: '#2b2208',
+                accent: '#ffe600',
+                ground: '#2e250b'
+            }
+        ];
+
+        const ELECTRICITY_ORBS = [
+            {
+                symbol: 'U = R · I',
+                rule: 'Spannung = Widerstand · Stromstärke',
+                spoken: 'U gleich R mal I! Spannung ist Widerstand mal Stromstärke.'
+            },
+            {
+                symbol: 'I = Q / t',
+                rule: 'Stromstärke = Ladung pro Zeit [A]',
+                spoken: 'I gleich Q durch t! Stromstärke ist Ladung pro Zeit in Ampere.'
+            },
+            {
+                symbol: 'P = U · I',
+                rule: 'Elektrische Leistung = Spannung · Strom [W]',
+                spoken: 'P gleich U mal I! Elektrische Leistung ist Spannung mal Stromstärke.'
+            },
+            {
+                symbol: 'R_ges = R1 + R2',
+                rule: 'Reihenschaltung: Widerstände addieren sich!',
+                spoken: 'R gesamt gleich R1 plus R2! In der Reihenschaltung addieren sich die Widerstände.'
+            },
+            {
+                symbol: '1/R_par = 1/R1 + 1/R2',
+                rule: 'Parallelschaltung: Gleiche Spannung U überall!',
+                spoken: '1 durch R parallel gleich 1 durch R1 plus 1 durch R2! Gleiche Spannung an jedem Zweig.'
+            },
+            {
+                symbol: 'E = P · t',
+                rule: 'Elektrische Energie = Leistung · Zeit [kWh]',
+                spoken: 'E gleich P mal t! Elektrische Energie ist Leistung mal Zeit.'
+            }
+        ];
+
+        let obstacles = [];
+        let formulaOrbs = [];
 
         const stars = Array.from({ length: 55 }, () => ({
             x: Math.random(),
@@ -639,21 +943,23 @@
 
         const slimeDrops = [];
 
-        // --- RICK & MORTY CARTOON KATZEN-RENDERER ---
-        function drawCartoonCat(targetCtx, catType, tiltAngle, laserDir, timeSec) {
+        // --- RICK & MORTY CARTOON VECTOR RENDERER (CORA & LAZY) ---
+        function drawCartoonCat(targetCtx, catType, tiltAngle, laserDir, timeSec, squashY = 1, runCycle = 0) {
             targetCtx.save();
             targetCtx.lineJoin = 'round';
             targetCtx.lineCap = 'round';
+            targetCtx.scale(1 / Math.sqrt(squashY), squashY);
 
-            const lean = -tiltAngle * 0.68 + (laserDir * 0.15);
-            const tailWag = Math.sin(timeSec * 7) * 0.22 - tiltAngle * 1.5;
-            const armLeftAngle = -0.4 - tiltAngle * 1.25;
-            const armRightAngle = 0.4 - tiltAngle * 1.25;
             const inkColor = '#090514';
+            const bob = Math.sin(timeSec * 5) * 1.5;
+            const lean = -tiltAngle * 0.62 + (laserDir * 0.14);
+            const tailWag = Math.sin(timeSec * 6.5) * 0.22 - tiltAngle * 1.4;
+            const armLeftAngle = (catType === 'lazy' ? -0.25 : -0.42) - tiltAngle * 1.15 - Math.sin(runCycle) * 0.35;
+            const armRightAngle = (catType === 'lazy' ? 0.25 : 0.42) - tiltAngle * 1.15 + Math.sin(runCycle) * 0.35;
 
-            // 1. Schwanz mit dicker Comic-Outline
+            // 1. Tail
             targetCtx.save();
-            targetCtx.translate(0, -16);
+            targetCtx.translate(0, -16 + bob * 0.4);
             targetCtx.rotate(tailWag);
             targetCtx.lineWidth = 11;
             targetCtx.strokeStyle = inkColor;
@@ -680,37 +986,67 @@
 
             targetCtx.rotate(lean);
 
-            // 2. Beine & Pfoten
-            targetCtx.fillStyle = '#ffffff';
+            // 2. Legs & High-Top Sneakers
+            const leftLegLift = runCycle !== 0 ? Math.max(0, Math.sin(runCycle)) * 6 : 0;
+            const rightLegLift = runCycle !== 0 ? Math.max(0, -Math.sin(runCycle)) * 6 : 0;
+            const leftLegSwing = runCycle !== 0 ? Math.cos(runCycle) * 4 : 0;
+            const rightLegSwing = runCycle !== 0 ? -Math.cos(runCycle) * 4 : 0;
+
             targetCtx.strokeStyle = inkColor;
             targetCtx.lineWidth = 3;
+
+            // Left Leg
+            targetCtx.fillStyle = '#ffffff';
             targetCtx.beginPath();
-            targetCtx.roundRect(-17, -14, 11, 15, 5);
-            targetCtx.roundRect(6, -14, 11, 15, 5);
+            targetCtx.roundRect(-16 + leftLegSwing, -16 - leftLegLift, 10, 11, 4);
             targetCtx.fill();
             targetCtx.stroke();
 
-            // 3. Torso (Cora = Weißer Laborkittel | Resy = Gelbes Morty-Shirt)
+            targetCtx.fillStyle = catType === 'cora' ? '#00f0ff' : '#ff2a85';
+            targetCtx.beginPath();
+            targetCtx.roundRect(-19 + leftLegSwing, -7 - leftLegLift, 15, 7, 3);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.fillRect(-18 + leftLegSwing, -2.5 - leftLegLift, 13, 2.5);
+
+            // Right Leg
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.beginPath();
+            targetCtx.roundRect(6 + rightLegSwing, -16 - rightLegLift, 10, 11, 4);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            targetCtx.fillStyle = catType === 'cora' ? '#00f0ff' : '#ff2a85';
+            targetCtx.beginPath();
+            targetCtx.roundRect(4 + rightLegSwing, -7 - rightLegLift, 15, 7, 3);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.fillRect(5 + rightLegSwing, -2.5 - rightLegLift, 13, 2.5);
+
+            // 3. Torso (Cora = Tuxedo + White Lab Coat | Lazy = Yellow Oversize Hoodie + Purple Crossbody Bag)
+            targetCtx.translate(0, bob * 0.5);
             if (catType === 'cora') {
-                // Schwarz-weißes Tuxedo-Fell darunter
                 targetCtx.fillStyle = '#23202e';
                 targetCtx.beginPath();
-                targetCtx.ellipse(0, -34, 19, 25, 0, 0, Math.PI * 2);
+                targetCtx.ellipse(0, -34, 19, 24, 0, 0, Math.PI * 2);
                 targetCtx.fill();
                 targetCtx.stroke();
 
-                // Cyan-Shirt
                 targetCtx.fillStyle = '#00f0ff';
                 targetCtx.beginPath();
-                targetCtx.ellipse(0, -33, 9, 18, 0, 0, Math.PI * 2);
+                targetCtx.ellipse(0, -33, 9, 17, 0, 0, Math.PI * 2);
                 targetCtx.fill();
 
-                // Offener weißer Laborkittel
+                const coatFlutter = runCycle !== 0 ? Math.sin(timeSec * 14) * 2.5 : 0;
                 targetCtx.fillStyle = '#f8fafc';
                 targetCtx.beginPath();
                 targetCtx.moveTo(-11, -52);
-                targetCtx.lineTo(-21, -15);
-                targetCtx.lineTo(-7, -15);
+                targetCtx.lineTo(-22 - coatFlutter, -14);
+                targetCtx.lineTo(-7 - coatFlutter * 0.5, -14);
                 targetCtx.lineTo(-5, -45);
                 targetCtx.closePath();
                 targetCtx.fill();
@@ -718,33 +1054,51 @@
 
                 targetCtx.beginPath();
                 targetCtx.moveTo(11, -52);
-                targetCtx.lineTo(21, -15);
-                targetCtx.lineTo(7, -15);
+                targetCtx.lineTo(22 - coatFlutter * 0.5, -14);
+                targetCtx.lineTo(7, -14);
                 targetCtx.lineTo(5, -45);
                 targetCtx.closePath();
                 targetCtx.fill();
                 targetCtx.stroke();
             } else {
-                // Resy im knallgelben Morty-Shirt
+                // Lazy's Oversized Yellow Hoodie
                 targetCtx.fillStyle = '#ffe600';
                 targetCtx.beginPath();
-                targetCtx.ellipse(0, -34, 20, 25, 0, 0, Math.PI * 2);
+                targetCtx.roundRect(-22, -54, 44, 41, 16);
                 targetCtx.fill();
                 targetCtx.stroke();
 
-                // Weißer Brustlatz am Kragen
-                targetCtx.fillStyle = '#ffffff';
+                // Hoodie Pocket
+                targetCtx.fillStyle = '#f59e0b';
                 targetCtx.beginPath();
-                targetCtx.arc(0, -52, 7, 0, Math.PI);
+                targetCtx.roundRect(-12, -28, 24, 12, 5);
+                targetCtx.fill();
+                targetCtx.stroke();
+
+                // Purple Crossbody Bag Strap & Pouch
+                targetCtx.strokeStyle = '#b026ff';
+                targetCtx.lineWidth = 4.5;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-16, -51);
+                targetCtx.lineTo(15, -22);
+                targetCtx.stroke();
+
+                targetCtx.strokeStyle = inkColor;
+                targetCtx.lineWidth = 2.5;
+                targetCtx.fillStyle = '#b026ff';
+                targetCtx.beginPath();
+                targetCtx.roundRect(7, -27, 13, 10, 3);
                 targetCtx.fill();
                 targetCtx.stroke();
             }
 
-            // 4. Balancierende Arme
+            // 4. Outstretched Balancing Arms
             targetCtx.save();
-            targetCtx.translate(-16, -46);
+            targetCtx.translate(-17, -46);
             targetCtx.rotate(armLeftAngle);
             targetCtx.fillStyle = catType === 'cora' ? '#f8fafc' : '#ffe600';
+            targetCtx.strokeStyle = inkColor;
+            targetCtx.lineWidth = 3;
             targetCtx.beginPath();
             targetCtx.roundRect(-22, -4.5, 22, 9, 4);
             targetCtx.fill();
@@ -757,9 +1111,11 @@
             targetCtx.restore();
 
             targetCtx.save();
-            targetCtx.translate(16, -46);
+            targetCtx.translate(17, -46);
             targetCtx.rotate(armRightAngle);
             targetCtx.fillStyle = catType === 'cora' ? '#f8fafc' : '#ffe600';
+            targetCtx.strokeStyle = inkColor;
+            targetCtx.lineWidth = 3;
             targetCtx.beginPath();
             targetCtx.roundRect(0, -4.5, 22, 9, 4);
             targetCtx.fill();
@@ -771,59 +1127,63 @@
             targetCtx.stroke();
             targetCtx.restore();
 
-            // 5. Kopf mit Rick-&-Morty-Details
+            // 5. Head
             targetCtx.save();
-            targetCtx.translate(laserDir * 3.5, -67);
+            targetCtx.translate(laserDir * 3.5, -67 + bob * 0.4);
             targetCtx.rotate(laserDir * 0.14);
 
-            // Ohren
+            // Ears
             targetCtx.fillStyle = catType === 'cora' ? '#23202e' : '#85694e';
+            targetCtx.strokeStyle = inkColor;
+            targetCtx.lineWidth = 3;
             targetCtx.beginPath();
             targetCtx.moveTo(-19, -5); targetCtx.lineTo(-16, -26); targetCtx.lineTo(-4, -12);
             targetCtx.moveTo(19, -5); targetCtx.lineTo(16, -26); targetCtx.lineTo(4, -12);
             targetCtx.fill();
             targetCtx.stroke();
 
-            // Innenohren
             targetCtx.fillStyle = '#ff2a85';
             targetCtx.beginPath();
             targetCtx.moveTo(-15, -8); targetCtx.lineTo(-14, -20); targetCtx.lineTo(-7, -12);
             targetCtx.moveTo(15, -8); targetCtx.lineTo(14, -20); targetCtx.lineTo(7, -12);
             targetCtx.fill();
 
-            // Kopfform
+            // Head Base
             targetCtx.fillStyle = catType === 'cora' ? '#23202e' : '#85694e';
             targetCtx.beginPath();
             targetCtx.ellipse(0, -2, 21, 17, 0, 0, Math.PI * 2);
             targetCtx.fill();
             targetCtx.stroke();
 
-            // Stachelige blaue Rick-Haare bei Cora
+            // Headgear: Cora = Spiky Cyan Hair | Lazy = Tilted Purple Beanie
             if (catType === 'cora') {
                 targetCtx.fillStyle = '#00f0ff';
                 targetCtx.beginPath();
                 targetCtx.moveTo(-12, -16);
-                targetCtx.lineTo(-16, -28);
+                targetCtx.lineTo(-17, -29);
                 targetCtx.lineTo(-6, -21);
-                targetCtx.lineTo(0, -31);
+                targetCtx.lineTo(0, -32);
                 targetCtx.lineTo(6, -21);
-                targetCtx.lineTo(16, -28);
+                targetCtx.lineTo(17, -29);
                 targetCtx.lineTo(12, -16);
                 targetCtx.closePath();
                 targetCtx.fill();
                 targetCtx.stroke();
             } else {
-                // Tigerstreifen bei Resy
-                targetCtx.strokeStyle = '#4a3b2c';
-                targetCtx.lineWidth = 2.2;
+                targetCtx.save();
+                targetCtx.rotate(-0.14);
+                targetCtx.fillStyle = '#b026ff';
                 targetCtx.beginPath();
-                targetCtx.moveTo(-5, -17); targetCtx.lineTo(-3, -13);
-                targetCtx.moveTo(0, -18); targetCtx.lineTo(0, -13);
-                targetCtx.moveTo(5, -17); targetCtx.lineTo(3, -13);
+                targetCtx.arc(0, -14, 14, Math.PI, 0);
+                targetCtx.lineTo(15, -11);
+                targetCtx.lineTo(-15, -11);
+                targetCtx.closePath();
+                targetCtx.fill();
                 targetCtx.stroke();
+                targetCtx.restore();
             }
 
-            // Weiße Gesichtszeichnung
+            // White Face Blaze
             targetCtx.fillStyle = '#ffffff';
             targetCtx.beginPath();
             targetCtx.moveTo(0, -10);
@@ -832,10 +1192,9 @@
             targetCtx.closePath();
             targetCtx.fill();
 
-            // Große Cartoon-Augen mit krakeligen Stern-Pupillen
+            // Eyes & Rick-and-Morty Squiggly Asterisk Pupils
             const pupilShift = Math.max(-2.5, Math.min(2.5, tiltAngle * 6 + laserDir * 2.5));
             targetCtx.fillStyle = '#ffffff';
-            targetCtx.strokeStyle = inkColor;
             targetCtx.lineWidth = 2.5;
             targetCtx.beginPath();
             targetCtx.arc(-8.5, -2, 6.2, 0, Math.PI * 2);
@@ -856,36 +1215,66 @@
             drawAsteriskPupil(-8.5 + pupilShift, -2);
             drawAsteriskPupil(8.5 + pupilShift, -2);
 
-            // Monobraue bei Cora
-            if (catType === 'cora') {
+            if (catType === 'lazy') {
+                // Cool half-lidded eyes for Lazy
+                targetCtx.fillStyle = '#85694e';
+                targetCtx.strokeStyle = inkColor;
+                targetCtx.lineWidth = 2;
+                targetCtx.beginPath();
+                targetCtx.arc(-8.5, -2, 6.2, Math.PI, 0);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+
+                targetCtx.beginPath();
+                targetCtx.arc(8.5, -2, 6.2, Math.PI, 0);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+            } else {
+                // Futuristic Neon Visor Shades & Unibrow for Cora
+                targetCtx.fillStyle = 'rgba(57, 255, 20, 0.35)';
+                targetCtx.strokeStyle = '#39ff14';
+                targetCtx.lineWidth = 2;
+                targetCtx.beginPath();
+                targetCtx.roundRect(-16, -7.5, 14, 10, 3);
+                targetCtx.roundRect(2, -7.5, 14, 10, 3);
+                targetCtx.fill();
+                targetCtx.stroke();
+
                 targetCtx.strokeStyle = '#00f0ff';
                 targetCtx.lineWidth = 3;
                 targetCtx.beginPath();
-                targetCtx.moveTo(-13, -9);
-                targetCtx.quadraticCurveTo(0, -6, 13, -9);
+                targetCtx.moveTo(-13, -9.5);
+                targetCtx.quadraticCurveTo(0, -6.5, 13, -9.5);
                 targetCtx.stroke();
             }
 
-            // Nase
+            // Nose
             targetCtx.fillStyle = '#ff2a85';
             targetCtx.beginPath();
             targetCtx.arc(0, 4, 2.5, 0, Math.PI * 2);
             targetCtx.fill();
 
-            // Typischer W-förmiger Cartoon-Mund
+            // Mouth
             targetCtx.strokeStyle = inkColor;
             targetCtx.lineWidth = 2;
             targetCtx.beginPath();
-            targetCtx.moveTo(-5, 8.5);
-            targetCtx.quadraticCurveTo(-2.5, 11.5, 0, 8.5);
-            targetCtx.quadraticCurveTo(2.5, 11.5, 5, 8.5);
+            if (catType === 'cora') {
+                targetCtx.moveTo(-5, 8.5);
+                targetCtx.quadraticCurveTo(-2.5, 11.5, 0, 8.5);
+                targetCtx.quadraticCurveTo(2.5, 11.5, 5, 8.5);
+            } else {
+                targetCtx.moveTo(-4, 9);
+                targetCtx.quadraticCurveTo(1, 11, 5, 7.5);
+            }
             targetCtx.stroke();
 
-            // Grüner Portal-Schleim bei Cora bei starker Neigung
-            if (catType === 'cora' && Math.abs(tiltAngle) > 0.14) {
+            // Green Portal Drool for Cora during action
+            if (catType === 'cora' && (Math.abs(tiltAngle) > 0.13 || runCycle !== 0)) {
                 targetCtx.fillStyle = '#39ff14';
                 targetCtx.beginPath();
-                targetCtx.ellipse(4, 12.5, 2.2, 3.8, 0, 0, Math.PI * 2);
+                targetCtx.ellipse(4, 12.5, 2, 3.8, 0, 0, Math.PI * 2);
                 targetCtx.fill();
             }
 
@@ -893,66 +1282,125 @@
             targetCtx.restore();
         }
 
-        // Charakter-Vorschauen im Startmenü zeichnen
         function renderCatPreviews() {
-            ['cora', 'resy'].forEach(cat => {
+            ['cora', 'lazy'].forEach(cat => {
                 const pCanvas = document.getElementById(`preview-${cat}`);
+                if (!pCanvas) return;
                 const pCtx = pCanvas.getContext('2d');
-                pCtx.clearRect(0, 0, 84, 84);
+                pCtx.clearRect(0, 0, 82, 82);
                 pCtx.save();
-                pCtx.translate(42, 78);
-                pCtx.scale(0.84, 0.84);
-                drawCartoonCat(pCtx, cat, 0, 0, 0.5);
+                pCtx.translate(41, 76);
+                pCtx.scale(0.82, 0.82);
+                drawCartoonCat(pCtx, cat, 0, 0, 0.4, 1, 0);
                 pCtx.restore();
             });
         }
         renderCatPreviews();
 
-        // --- UI & INTERAKTIONS-EVENTS ---
+        // --- UI & MODE SELECTION LOGIC ---
         const startBtn = document.getElementById('start-sensor-btn');
+        const touchStartBtn = document.getElementById('start-touch-btn');
         const comboBadge = document.getElementById('combo-badge');
+        const recalBtn = document.getElementById('recalibrate-btn');
+        const jumpBtn = document.getElementById('jump-btn');
+        const levelContainer = document.getElementById('level-container');
+        const soundToggleBtn = document.getElementById('sound-toggle-btn');
+        const voiceToggleBtn = document.getElementById('voice-toggle-btn');
+        const switchModeGameoverBtn = document.getElementById('switch-mode-gameover-btn');
+
+        function updateMenuModeUI() {
+            document.querySelectorAll('.mode-card').forEach(card => {
+                if (card.dataset.mode === selectedMode) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+
+            if (selectedMode === 'runner') {
+                startBtn.textContent = '⚡ HIGH VOLTAGE DASH STARTEN';
+                startBtn.classList.add('runner-active');
+                touchStartBtn.style.display = 'none';
+                document.getElementById('mode-description').textContent =
+                    'Brezel durch 4 Elektrizitäts-Sektoren der 9. Klasse! Bei jedem Volt-Orb aktiviert sich 2,5s Zeitlupe + Sprechblase (und Voice auf dem Handy).';
+            } else {
+                startBtn.textContent = '⚖️ PORTAL BALANCE STARTEN (GYRO)';
+                startBtn.classList.remove('runner-active');
+                touchStartBtn.style.display = 'block';
+                touchStartBtn.textContent = '👆 PORTAL BALANCE (TOUCH / MAUS)';
+                document.getElementById('mode-description').textContent =
+                    'Surfe entspannt auf dem Anti-Grav-Deck über dem Säure-Portal! Bleib im grünen Bereich (±3°) für Mega-Multis bis 5.0x.';
+            }
+        }
+
+        document.querySelectorAll('.mode-card').forEach(card => {
+            card.addEventListener('click', () => {
+                sfx.init();
+                narrator.unlock();
+                selectedMode = card.dataset.mode;
+                sfx.playTone(selectedMode === 'runner' ? 660 : 440, 'triangle', 0.12, 0.06);
+                updateMenuModeUI();
+            });
+        });
 
         document.querySelectorAll('.cat-option').forEach(el => {
             el.addEventListener('click', () => {
+                sfx.init();
+                narrator.unlock();
                 document.querySelectorAll('.cat-option').forEach(o => o.classList.remove('selected'));
                 el.classList.add('selected');
                 selectedCat = el.dataset.cat;
 
-                if (selectedCat === 'resy') {
-                    startBtn.classList.add('resy-btn');
-                    comboBadge.classList.add('resy-mode');
+                if (selectedCat === 'lazy') {
+                    startBtn.classList.add('lazy-btn');
+                    comboBadge.classList.add('lazy-mode');
                 } else {
-                    startBtn.classList.remove('resy-btn');
-                    comboBadge.classList.remove('resy-mode');
+                    startBtn.classList.remove('lazy-btn');
+                    comboBadge.classList.remove('lazy-mode');
                 }
-                if (!isPlaying) renderScene();
             });
         });
 
-        // Gyroskop-Listener
-        window.addEventListener('deviceorientation', (e) => {
-            if (e.gamma !== null) {
-                rawGamma = e.gamma;
-                sensorDetected = true;
+        soundToggleBtn.addEventListener('click', () => {
+            sfx.muted = !sfx.muted;
+            soundToggleBtn.textContent = sfx.muted ? '🔇 SFX' : '🔊 SFX';
+        });
+
+        voiceToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            narrator.enabled = !narrator.enabled;
+            if (narrator.enabled) {
+                narrator.unlock();
+                voiceToggleBtn.textContent = '🔊 VOICE AN';
+                voiceToggleBtn.classList.remove('muted');
+                narrator.speak('Sprachausgabe aktiviert!', selectedCat);
+            } else {
+                narrator.stop();
+                voiceToggleBtn.textContent = '🔇 VOICE AUS';
+                voiceToggleBtn.classList.add('muted');
             }
         });
 
-        // Touch-Drag & Maussteuerung
+        // Gyroscope Listener
+        window.addEventListener('deviceorientation', (e) => {
+            if (e.gamma !== null) rawGamma = e.gamma;
+        });
+
+        // Touch / Mouse Input
         canvas.addEventListener('pointerdown', (e) => {
             if (!isPlaying) return;
+            if (selectedMode === 'runner') {
+                triggerRunnerJump();
+                return;
+            }
             isDragging = true;
             dragStartX = e.clientX;
         });
 
         window.addEventListener('pointermove', (e) => {
-            if (!isPlaying) return;
-            if (isDragging) {
-                const deltaX = e.clientX - dragStartX;
-                touchInput = Math.max(-1, Math.min(1, deltaX / 110));
-            } else if (controlMode === 'touch' && e.pointerType === 'mouse') {
-                const centerX = window.innerWidth / 2;
-                touchInput = Math.max(-1, Math.min(1, (e.clientX - centerX) / (centerX * 0.65)));
-            }
+            if (!isPlaying || !isDragging || selectedMode !== 'balance') return;
+            const deltaX = e.clientX - dragStartX;
+            touchInput = Math.max(-1, Math.min(1, deltaX / 115));
         });
 
         window.addEventListener('pointerup', () => {
@@ -960,141 +1408,308 @@
             touchInput = 0;
         });
 
-        // Tastatursteuerung
+        window.addEventListener('pointercancel', () => {
+            isDragging = false;
+            touchInput = 0;
+        });
+
+        jumpBtn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            if (isPlaying && selectedMode === 'runner') triggerRunnerJump();
+        });
+
+        // Keyboard Support
         const keys = {};
         window.addEventListener('keydown', e => {
             keys[e.key] = true;
-            if (e.key === ' ' && !isPlaying && !document.getElementById('gameover-overlay').classList.contains('hidden')) {
-                startGame();
+            if ((e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') && isPlaying && selectedMode === 'runner') {
+                e.preventDefault();
+                triggerRunnerJump();
             }
         });
         window.addEventListener('keyup', e => keys[e.key] = false);
 
-        // Start mit Handy-Gyroskop
-        document.getElementById('start-sensor-btn').addEventListener('click', async () => {
-            sfx.init();
-            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-                try {
-                    const perm = await DeviceOrientationEvent.requestPermission();
-                    controlMode = (perm === 'granted') ? 'sensor' : 'touch';
-                } catch (err) {
-                    controlMode = 'touch';
+        function triggerRunnerJump() {
+            if (runner.jumpsLeft > 0) {
+                const isDoubleJump = runner.jumpsLeft === 1;
+                const jumpBoost = selectedCat === 'cora' ? -645 : -585;
+                runner.vy = jumpBoost;
+                runner.jumpsLeft--;
+                if (isDoubleJump) runner.flipAngle = 0.01;
+                sfx.playTone(isDoubleJump ? 740 : 460, 'sawtooth', 0.14, 0.07, 960);
+
+                const sparkColors = ['#39ff14', '#a6ff00', '#00f0ff', '#ffffff'];
+                for (let i = 0; i < 12; i++) {
+                    slimeDrops.push({
+                        x: runner.x + (Math.random() - 0.5) * 28,
+                        y: runner.y - 2,
+                        vx: (Math.random() - 0.5) * 4.8 - 1.5,
+                        vy: Math.random() * 2.8 + 0.6,
+                        life: 0.8,
+                        color: sparkColors[i % sparkColors.length]
+                    });
                 }
-            } else {
-                controlMode = (window.DeviceOrientationEvent) ? 'sensor' : 'touch';
             }
-            zeroGamma = rawGamma;
+        }
+
+        // Start Buttons
+        startBtn.addEventListener('click', async () => {
+            sfx.init();
+            narrator.unlock();
+            if (selectedMode === 'balance') {
+                if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    try {
+                        const perm = await DeviceOrientationEvent.requestPermission();
+                        controlMode = (perm === 'granted') ? 'sensor' : 'touch';
+                    } catch (err) {
+                        controlMode = 'touch';
+                    }
+                } else {
+                    controlMode = (window.DeviceOrientationEvent) ? 'sensor' : 'touch';
+                }
+                zeroGamma = rawGamma;
+            }
             startGame();
         });
 
-        // Start mit Touch / Maus
-        document.getElementById('start-touch-btn').addEventListener('click', () => {
+        touchStartBtn.addEventListener('click', () => {
             sfx.init();
+            narrator.unlock();
             controlMode = 'touch';
             startGame();
         });
 
-        // Nullpunkt kalibrieren
-        document.getElementById('recalibrate-btn').addEventListener('click', () => {
+        recalBtn.addEventListener('click', () => {
             zeroGamma = rawGamma;
             touchInput = 0;
-            angularVelocity *= 0.25;
+            smoothedInput = 0;
             sfx.playTone(620, 'sine', 0.12, 0.07, 880);
         });
 
-        // Ton umschalten
-        const soundToggleBtn = document.getElementById('sound-toggle-btn');
-        soundToggleBtn.addEventListener('click', () => {
-            sfx.muted = !sfx.muted;
-            soundToggleBtn.textContent = sfx.muted ? '🔇 Stumm' : '🔊 Ton';
-            if (!sfx.muted) {
-                sfx.init();
-                sfx.playTone(540, 'sine', 0.1, 0.06);
-            }
-        });
+        // Reliable Overlay Button Handlers (click + pointerup safety)
+        function bindOverlayAction(btn, handler) {
+            let lastTrigger = 0;
+            const safeRun = (e) => {
+                e.stopPropagation();
+                const now = performance.now();
+                if (now - lastTrigger < 250) return;
+                lastTrigger = now;
+                handler();
+            };
+            btn.addEventListener('click', safeRun);
+            btn.addEventListener('pointerup', safeRun);
+        }
 
-        document.getElementById('restart-btn').addEventListener('click', () => {
+        bindOverlayAction(document.getElementById('restart-btn'), () => {
             sfx.init();
+            narrator.unlock();
             zeroGamma = rawGamma;
             startGame();
         });
 
-        document.getElementById('change-cat-btn').addEventListener('click', () => {
-            document.getElementById('gameover-overlay').classList.add('hidden');
-            document.getElementById('start-overlay').classList.remove('hidden');
+        bindOverlayAction(switchModeGameoverBtn, () => {
+            sfx.init();
+            narrator.unlock();
+            selectedMode = (selectedMode === 'balance') ? 'runner' : 'balance';
+            updateMenuModeUI();
+            zeroGamma = rawGamma;
+            startGame();
         });
 
+        bindOverlayAction(document.getElementById('change-cat-btn'), () => {
+            narrator.stop();
+            isDragging = false;
+            document.getElementById('gameover-overlay').classList.add('hidden');
+            updateMenuModeUI();
+            document.getElementById('start-overlay').classList.remove('hidden');
+            // Render static background frame for menu
+            if (selectedMode === 'runner') renderRunnerScene();
+            else renderBalanceScene();
+        });
+
+        // --- EXPLICIT LOOP MANAGEMENT (NO FREEZING ON GAME OVER) ---
+        function stopGameLoop() {
+            if (animationFrameId !== null) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+        }
+
+        function startGameLoop() {
+            stopGameLoop();
+            lastFrameTime = performance.now();
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
         function startGame() {
+            stopGameLoop();
+            isDragging = false;
+            touchInput = 0;
+
             document.getElementById('start-overlay').classList.add('hidden');
             document.getElementById('gameover-overlay').classList.add('hidden');
             document.getElementById('alert-banner').classList.remove('visible');
+            narrator.stop();
 
-            document.getElementById('control-hint').textContent =
-                controlMode === 'sensor' ? 'Gyro-Sensor (oder Wischen)' : 'Wischen / Maus / Pfeile';
-
-            boardAngle = (Math.random() - 0.5) * 0.06;
-            angularVelocity = 0;
             elapsedTime = 0;
             score = 0;
-            sweetSpotTime = 0;
-            multiplier = 1.0;
-            windForce = 0;
-            laserActive = false;
-            nextEventTime = 4.5;
-            isPlaying = true;
-            lastFrameTime = performance.now();
-            requestAnimationFrame(gameLoop);
-        }
+            slimeDrops.length = 0;
 
-        function triggerGameOver() {
-            isPlaying = false;
-            sfx.playCrash();
-            if (navigator.vibrate) try { navigator.vibrate([120, 50, 180]); } catch (e) {}
+            if (selectedMode === 'runner') {
+                recalBtn.style.display = 'none';
+                jumpBtn.style.display = 'inline-block';
+                levelContainer.style.display = 'none';
+                document.getElementById('score-label').textContent = 'Volt-XP';
+                document.getElementById('right-label').textContent = 'Strecke';
+                document.getElementById('control-hint').textContent = 'Tippen / Space = Doppelsprung';
 
-            if (elapsedTime > bestTime) {
-                bestTime = elapsedTime;
-                localStorage.setItem('bb_rm_best_time', bestTime.toFixed(1));
+                const groundY = window.innerHeight * 0.76;
+                runner.x = Math.min(115, window.innerWidth * 0.22);
+                runner.y = groundY;
+                runner.vy = 0;
+                runner.jumpsLeft = 2;
+                runner.speed = 315;
+                runner.distance = 0;
+                runner.zoneIndex = 0;
+                runner.lastAnnouncedZone = 0;
+                runner.nextObstacleDist = 370;
+                runner.nextOrbDist = 175;
+                runner.slowMoTimer = 0;
+                runner.activeBubble = null;
+                runner.shockwaveTimer = 0;
+                runner.flipAngle = 0;
+                obstacles = [];
+                formulaOrbs = [];
+
+                narrator.speak(VOLTAGE_SECTORS[0].spoken, selectedCat);
+            } else {
+                recalBtn.style.display = 'inline-block';
+                jumpBtn.style.display = 'none';
+                levelContainer.style.display = 'block';
+                document.getElementById('score-label').textContent = 'Schmeckles';
+                document.getElementById('right-label').textContent = 'Zeit C-137';
+                document.getElementById('control-hint').textContent =
+                    controlMode === 'sensor' ? 'Gyro-Sensor aktiv' : 'Wischen / Pfeiltasten';
+
+                boardAngle = (Math.random() - 0.5) * 0.05;
+                angularVelocity = 0;
+                smoothedInput = 0;
+                sweetSpotTime = 0;
+                multiplier = 1.0;
+                windForce = 0;
+                laserActive = false;
+                nextEventTime = 4.5;
             }
 
-            document.getElementById('final-score').textContent = Math.floor(score);
-            document.getElementById('best-time').textContent = bestTime.toFixed(1) + 's';
-            document.getElementById('gameover-reason').textContent =
-                `${CAT_STATS[selectedCat].name} wurde nach ${elapsedTime.toFixed(1)}s ins Portal gesaugt!`;
+            isPlaying = true;
+            startGameLoop();
+        }
+
+        function triggerGameOver(customReason = null) {
+            if (!isPlaying) return;
+            isPlaying = false;
+            isDragging = false;
+            touchInput = 0;
+
+            // Explicitly stop the active requestAnimationFrame loop so UI overlays remain 100% responsive
+            stopGameLoop();
+
+            // Render one clean final frame
+            try {
+                if (selectedMode === 'runner') renderRunnerScene();
+                else renderBalanceScene();
+            } catch (e) {}
+
+            sfx.playCrash();
+            try {
+                if (navigator.vibrate) navigator.vibrate([120, 50, 180]);
+            } catch (e) {}
+
+            document.getElementById('alert-banner').classList.remove('visible');
+
+            if (selectedMode === 'runner') {
+                const distMeters = Math.floor(runner.distance / 25);
+                if (distMeters > bestRunnerDist) {
+                    bestRunnerDist = distMeters;
+                    try { localStorage.setItem('bb_rm_best_dist', String(bestRunnerDist)); } catch (e) {}
+                }
+                document.getElementById('gameover-tag').textContent = 'HOCHSPANNUNGS-KURZSCHLUSS';
+                document.getElementById('gameover-title').textContent = 'DURCHGEBRANNT!';
+                document.getElementById('final-score-label').textContent = 'Volt-XP';
+                document.getElementById('best-label').textContent = 'Rekord-Strecke';
+                document.getElementById('final-score').textContent = Math.floor(score);
+                document.getElementById('best-time').textContent = bestRunnerDist + 'm';
+                document.getElementById('gameover-reason').textContent =
+                    customReason || `${CAT_STATS[selectedCat].name} wurde nach ${distMeters}m gegrillt!`;
+                switchModeGameoverBtn.textContent = '⚖️ Zum Portal Balance wechseln';
+                narrator.speak('Kurzschluss! Versuch es direkt nochmal.', selectedCat);
+            } else {
+                if (elapsedTime > bestBalanceTime) {
+                    bestBalanceTime = elapsedTime;
+                    try { localStorage.setItem('bb_rm_best_time', bestBalanceTime.toFixed(1)); } catch (e) {}
+                }
+                document.getElementById('gameover-tag').textContent = 'DIMENSION KOLLABIERT';
+                document.getElementById('gameover-title').textContent = 'INS PORTAL GEFALLEN!';
+                document.getElementById('final-score-label').textContent = 'Schmeckles';
+                document.getElementById('best-label').textContent = 'Rekordzeit';
+                document.getElementById('final-score').textContent = Math.floor(score);
+                document.getElementById('best-time').textContent = bestBalanceTime.toFixed(1) + 's';
+                document.getElementById('gameover-reason').textContent =
+                    `${CAT_STATS[selectedCat].name} wurde nach ${elapsedTime.toFixed(1)}s ins Portal gesaugt!`;
+                switchModeGameoverBtn.textContent = '⚡ Zum High Voltage Dash wechseln';
+            }
+
             document.getElementById('gameover-overlay').classList.remove('hidden');
         }
 
-        // --- SPIELSCHLEIFE & PHYSIK ---
+        // --- MAIN ANIMATION LOOP ---
         let lastFrameTime = performance.now();
 
         function gameLoop(now) {
-            if (!isPlaying) return;
-            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            if (!isPlaying) {
+                animationFrameId = null;
+                return;
+            }
+
+            const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
             lastFrameTime = now;
+            animTime += dt;
 
-            updatePhysics(dt);
-            renderScene();
+            if (selectedMode === 'runner') {
+                updateRunnerPhysics(dt);
+                if (isPlaying) renderRunnerScene();
+            } else {
+                updateBalancePhysics(dt);
+                if (isPlaying) renderBalanceScene();
+            }
 
-            requestAnimationFrame(gameLoop);
+            if (isPlaying) {
+                animationFrameId = requestAnimationFrame(gameLoop);
+            } else {
+                animationFrameId = null;
+            }
         }
 
-        function updatePhysics(dt) {
+        // --- MODE 1 PHYSICS & RENDERER (PORTAL BALANCE) ---
+        function updateBalancePhysics(dt) {
             elapsedTime += dt;
             const stats = CAT_STATS[selectedCat];
             const difficultyScale = 1 + Math.min(1.4, elapsedTime * 0.022);
+            const frameFactor = dt * 60;
 
-            // Eingabewert ermitteln (-1 bis +1)
-            let input = 0;
-            if (controlMode === 'sensor' && sensorDetected) {
+            let rawInput = 0;
+            if (controlMode === 'sensor') {
                 const diff = rawGamma - zeroGamma;
-                input = Math.max(-1, Math.min(1, diff / 24));
-            } else {
-                input = touchInput;
+                rawInput = Math.max(-1, Math.min(1, diff / 24));
             }
-            if (isDragging) input = touchInput;
-            if (keys['ArrowLeft'] || keys['a'] || keys['A']) input = -0.85;
-            if (keys['ArrowRight'] || keys['d'] || keys['D']) input = 0.85;
+            if (isDragging) rawInput = touchInput;
+            if (keys['ArrowLeft'] || keys['a']) rawInput = -0.85;
+            if (keys['ArrowRight'] || keys['d']) rawInput = 0.85;
 
-            // Plumbus-Laser Ablenkung auslösen
+            const smoothing = 1 - Math.pow(0.0015, dt);
+            smoothedInput += (rawInput - smoothedInput) * smoothing;
+
+            // Plumbus Laser Distraction
             if (elapsedTime >= nextEventTime && !laserActive) {
                 laserActive = true;
                 laserSide = Math.random() < 0.5 ? -1 : 1;
@@ -1106,7 +1721,7 @@
             let laserPull = 0;
             if (laserActive) {
                 laserTimer -= dt;
-                laserPull = laserSide * 0.00056 * stats.distractionSensitivity * difficultyScale;
+                laserPull = laserSide * 0.00055 * stats.distractionSensitivity * difficultyScale;
                 if (laserTimer <= 0) {
                     laserActive = false;
                     nextEventTime = elapsedTime + Math.max(3.5, 7.5 - elapsedTime * 0.08);
@@ -1114,18 +1729,16 @@
                 }
             }
 
-            // Dynamischer Seitenwind
             windForce = Math.sin(elapsedTime * 1.15) * 0.00028 * difficultyScale;
 
-            // Invertiertes Pendel
             const gravityTorque = Math.sin(boardAngle) * stats.gravity * difficultyScale;
-            const playerTorque = input * stats.controlPower;
+            const playerTorque = smoothedInput * stats.controlPower;
 
-            angularVelocity += (gravityTorque + playerTorque + windForce + laserPull);
-            angularVelocity *= stats.damping;
-            boardAngle += angularVelocity;
+            angularVelocity += (gravityTorque + playerTorque + windForce + laserPull) * frameFactor;
+            angularVelocity *= Math.pow(stats.damping, frameFactor);
+            boardAngle += angularVelocity * frameFactor;
 
-            // Sweet-Spot (±3°) & Multiplikator
+            // Sweet Spot Combo (±3 deg)
             if (Math.abs(boardAngle) <= SWEET_SPOT) {
                 sweetSpotTime += dt;
                 const newMult = Math.min(5.0, 1.0 + Math.floor(sweetSpotTime / 2.2) * 0.5);
@@ -1152,7 +1765,6 @@
 
             score += (10 * multiplier * dt);
 
-            // Partikel aktualisieren
             for (let i = slimeDrops.length - 1; i >= 0; i--) {
                 const p = slimeDrops[i];
                 p.x += p.vx;
@@ -1161,7 +1773,6 @@
                 if (p.life <= 0) slimeDrops.splice(i, 1);
             }
 
-            // HUD aktualisieren
             document.getElementById('score-display').textContent = Math.floor(score);
             document.getElementById('time-display').textContent = elapsedTime.toFixed(1) + 's';
             comboBadge.textContent = `${multiplier.toFixed(1)}x PORTAL-FLOW`;
@@ -1176,7 +1787,6 @@
             }
         }
 
-        // --- SCI-FI SZENE RENDERN ---
         function drawSwirlingPortal(centerX, floorY, widthSpan, time) {
             ctx.save();
             ctx.translate(centerX, floorY + 18);
@@ -1222,12 +1832,11 @@
             ctx.restore();
         }
 
-        function renderScene() {
+        function renderBalanceScene() {
             const w = window.innerWidth;
             const h = window.innerHeight;
             const stats = CAT_STATS[selectedCat];
 
-            // Deep Space Hintergrund
             const bgGrad = ctx.createRadialGradient(w / 2, h * 0.4, 20, w / 2, h / 2, Math.max(w, h) * 0.8);
             bgGrad.addColorStop(0, '#1e0b3b');
             bgGrad.addColorStop(0.55, '#0d061f');
@@ -1235,7 +1844,7 @@
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, w, h);
 
-            // Ringplanet im Hintergrund
+            // Background Planet & Ring
             ctx.save();
             ctx.translate(w * 0.82, h * 0.22);
             ctx.fillStyle = '#ff2a85';
@@ -1253,10 +1862,10 @@
             ctx.stroke();
             ctx.restore();
 
-            // Funkelnde Neon-Sterne
+            // Twinkling Neon Stars
             stars.forEach(s => {
                 const sx = s.x * w;
-                const sy = ((s.y + elapsedTime * s.speed * 0.1) % 1) * h;
+                const sy = ((s.y + animTime * s.speed * 0.1) % 1) * h;
                 ctx.fillStyle = s.color;
                 ctx.beginPath();
                 ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
@@ -1269,10 +1878,9 @@
             const boardWidth = Math.min(315, w * 0.80);
             const boardHeight = 16;
 
-            // Säure-Portal unter dem Board
-            drawSwirlingPortal(centerX, floorY, boardWidth * 1.25, elapsedTime);
+            drawSwirlingPortal(centerX, floorY, boardWidth * 1.25, animTime);
 
-            // Plumbus-Laserstrahl & Punkt
+            // Plumbus Laser Dot
             if (laserActive) {
                 const laserX = centerX + laserSide * (boardWidth * 0.52);
                 const laserY = floorY - 8;
@@ -1294,7 +1902,7 @@
                 ctx.fill();
             }
 
-            // Plasma-Kern-Rolle
+            // Plasma Core Roller
             const rollerX = centerX + Math.sin(boardAngle) * 44;
             const rollerY = floorY - rollerRadius;
 
@@ -1324,7 +1932,7 @@
             ctx.stroke();
             ctx.restore();
 
-            // Sci-Fi Hover Balance Board
+            // Hover Balance Board
             const pivotX = rollerX;
             const pivotY = rollerY - rollerRadius - boardHeight / 2;
 
@@ -1345,11 +1953,9 @@
             ctx.fill();
             ctx.stroke();
 
-            // Neon-Grip-Streifen
             ctx.fillStyle = Math.abs(boardAngle) <= SWEET_SPOT ? '#39ff14' : '#ffe600';
             ctx.fillRect(-boardWidth * 0.35, -boardHeight / 2 + 2, boardWidth * 0.7, 4);
 
-            // Anti-Grav-Stopper an den Brettenden
             ctx.fillStyle = '#ff2a85';
             ctx.beginPath();
             ctx.roundRect(-boardWidth / 2 + 12, boardHeight / 2 - 1, 14, 8, 3);
@@ -1357,14 +1963,14 @@
             ctx.fill();
             ctx.stroke();
 
-            // Cora oder Resy auf das Brett zeichnen
+            // Draw Cartoon Cat
             ctx.translate(0, -boardHeight / 2);
             ctx.scale(1.38, 1.38);
-            drawCartoonCat(ctx, selectedCat, boardAngle, laserActive ? laserSide : 0, elapsedTime);
+            drawCartoonCat(ctx, selectedCat, boardAngle, laserActive ? laserSide : 0, animTime, 1, 0);
 
             ctx.restore();
 
-            // Sweet-Spot Schleimfunken
+            // Sweet-Spot Slime Sparks
             slimeDrops.forEach(p => {
                 ctx.globalAlpha = Math.max(0, p.life);
                 ctx.fillStyle = p.color;
@@ -1378,9 +1984,553 @@
             });
         }
 
-        window.onload = function() {
+        // --- MODE 2 PHYSICS & RENDERER (HIGH VOLTAGE DASH - ELEKTRIZITÄTSLEHRE 9. KLASSE) ---
+        function updateRunnerPhysics(dt) {
+            // 2.5s Slow-Motion factor (35% speed) while reading a collected formula bubble!
+            let timeScale = 1.0;
+            if (runner.slowMoTimer > 0) {
+                runner.slowMoTimer -= dt; // Real-time countdown for the 2.5s slow-mo window
+                timeScale = 0.35;
+                if (runner.slowMoTimer <= 0) {
+                    runner.slowMoTimer = 0;
+                    runner.activeBubble = null;
+                }
+            }
+
+            const scaledDt = dt * timeScale;
+            elapsedTime += scaledDt;
+            const groundY = window.innerHeight * 0.76;
+            const w = window.innerWidth;
+
+            runner.speed = Math.min(620, 315 + elapsedTime * 5.8);
+            const dx = runner.speed * scaledDt;
+            runner.distance += dx;
+            score += scaledDt * 18;
+
+            if (runner.shockwaveTimer > 0) runner.shockwaveTimer -= dt;
+
+            // Advance through 9th-grade Electricity sectors every 15 seconds
+            runner.zoneIndex = Math.floor(elapsedTime / 15) % VOLTAGE_SECTORS.length;
+            const currentZone = VOLTAGE_SECTORS[runner.zoneIndex];
+            comboBadge.textContent = runner.slowMoTimer > 0
+                ? '⏳ ZEITLUPE // FORMEL-CHECK'
+                : currentZone.name;
+
+            if (runner.zoneIndex !== runner.lastAnnouncedZone) {
+                runner.lastAnnouncedZone = runner.zoneIndex;
+                narrator.speak(currentZone.spoken, selectedCat);
+            }
+
+            // Character-specific jump gravity (scaled with slow-mo so jump arcs remain identical!)
+            const gravity = selectedCat === 'lazy' ? 1420 : 1720;
+            runner.vy += gravity * scaledDt;
+            runner.y += runner.vy * scaledDt;
+
+            if (runner.flipAngle > 0) {
+                runner.flipAngle += scaledDt * 11.5;
+                if (runner.flipAngle >= Math.PI * 2) runner.flipAngle = 0;
+            }
+
+            if (runner.y >= groundY) {
+                runner.y = groundY;
+                runner.vy = 0;
+                runner.jumpsLeft = runner.maxJumps;
+                runner.flipAngle = 0;
+            }
+
+            // Spawn Electricity Obstacles
+            runner.nextObstacleDist -= dx;
+            if (runner.nextObstacleDist <= 0) {
+                const types = ['resistor', 'capacitor', 'tesla', 'electron'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                const obs = {
+                    x: w + 60,
+                    type: type,
+                    width: 48,
+                    height: 44,
+                    yOffset: 0,
+                    baseOffset: 0,
+                    phase: Math.random() * Math.PI * 2
+                };
+                if (type === 'resistor') { obs.width = 58; obs.height = 34; }
+                if (type === 'capacitor') { obs.width = 44; obs.height = 46; }
+                if (type === 'tesla') { obs.width = 42; obs.height = 54; }
+                if (type === 'electron') {
+                    obs.width = 38;
+                    obs.height = 38;
+                    obs.baseOffset = -64;
+                    obs.yOffset = -64;
+                }
+
+                obstacles.push(obs);
+                runner.nextObstacleDist = Math.max(245, 410 - elapsedTime * 2.2) + Math.random() * 190;
+            }
+
+            // Spawn Collectible Volt-Orbs
+            runner.nextOrbDist -= dx;
+            if (runner.nextOrbDist <= 0) {
+                const formula = ELECTRICITY_ORBS[Math.floor(Math.random() * ELECTRICITY_ORBS.length)];
+                formulaOrbs.push({
+                    x: w + 40,
+                    y: groundY - (Math.random() > 0.45 ? 106 : 44),
+                    formula: formula,
+                    radius: 26
+                });
+                runner.nextOrbDist = 290 + Math.random() * 220;
+            }
+
+            // Update Obstacles & Collision
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obs = obstacles[i];
+                obs.x -= dx;
+
+                if (obs.type === 'electron') {
+                    obs.yOffset = obs.baseOffset + Math.sin(animTime * 4.5 + obs.phase) * 18;
+                }
+
+                const obsTop = groundY - obs.height + obs.yOffset;
+                const obsBottom = groundY + obs.yOffset;
+                const catLeft = runner.x - 16;
+                const catRight = runner.x + 16;
+                const catTop = runner.y - 68;
+                const catBottom = runner.y - 4;
+
+                if (catRight > obs.x + 6 && catLeft < obs.x + obs.width - 6 &&
+                    catBottom > obsTop + 6 && catTop < obsBottom - 4) {
+                    const labels = {
+                        resistor: 'einen Ohmschen Widerstand (R) mit zu hohem Spannungsabfall',
+                        capacitor: 'einen voll geladenen Hochspannungs-Kondensator (C)',
+                        tesla: 'eine funkende C-137 Tesla-Spule',
+                        electron: 'eine negativ geladene Elektronen-Drohne (e⁻)'
+                    };
+                    triggerGameOver(`Kurzschluss! ${CAT_STATS[selectedCat].name} hat ${labels[obs.type]} erwischt!`);
+                    return;
+                }
+
+                if (obs.x + obs.width < -60) obstacles.splice(i, 1);
+            }
+
+            // Update Volt-Orbs -> Triggers 2.5s Slow-Mo + Comic Speech Bubble + German Voice!
+            for (let i = formulaOrbs.length - 1; i >= 0; i--) {
+                const orb = formulaOrbs[i];
+                orb.x -= dx;
+
+                const dist = Math.hypot(runner.x - orb.x, (runner.y - 36) - orb.y);
+                if (dist < orb.radius + 26) {
+                    score += 120;
+                    runner.shockwaveTimer = 0.6;
+                    runner.slowMoTimer = 2.5;
+                    runner.activeBubble = {
+                        symbol: orb.formula.symbol,
+                        rule: orb.formula.rule
+                    };
+                    sfx.playComboUp(2.8);
+                    narrator.speak(orb.formula.spoken, selectedCat);
+
+                    const sparkColors = ['#39ff14', '#00f0ff', '#ffe600', '#ff2a85'];
+                    for (let p = 0; p < 14; p++) {
+                        const ang = (p / 14) * Math.PI * 2;
+                        slimeDrops.push({
+                            x: orb.x,
+                            y: orb.y,
+                            vx: Math.cos(ang) * (2.5 + Math.random() * 3),
+                            vy: Math.sin(ang) * (2.5 + Math.random() * 3),
+                            life: 0.9,
+                            color: sparkColors[p % sparkColors.length]
+                        });
+                    }
+                    formulaOrbs.splice(i, 1);
+                    continue;
+                }
+
+                if (orb.x < -60) formulaOrbs.splice(i, 1);
+            }
+
+            for (let i = slimeDrops.length - 1; i >= 0; i--) {
+                const p = slimeDrops[i];
+                p.x += p.vx * timeScale;
+                p.y += p.vy * timeScale;
+                p.life -= dt * 1.6;
+                if (p.life <= 0) slimeDrops.splice(i, 1);
+            }
+
+            document.getElementById('score-display').textContent = Math.floor(score);
+            document.getElementById('time-display').textContent = Math.floor(runner.distance / 25) + 'm';
+        }
+
+        // --- COMIC SPEECH BUBBLE ABOVE CORA / LAZY FOR STRESS-FREE READING ---
+        function drawComicSpeechBubble(catX, catY, bubbleData) {
+            if (!bubbleData) return;
+            const w = window.innerWidth;
+
+            ctx.save();
+            ctx.font = '900 18px "Space Grotesk", sans-serif';
+            const formulaWidth = ctx.measureText(bubbleData.symbol).width;
+            ctx.font = '700 13.5px "Space Grotesk", sans-serif';
+            const ruleWidth = ctx.measureText(bubbleData.rule).width;
+
+            const boxW = Math.min(w - 24, Math.max(220, Math.max(formulaWidth, ruleWidth) + 34));
+            const boxH = 66;
+
+            // Anchor cleanly above the character without going off-screen
+            let boxX = Math.max(12, Math.min(w - boxW - 12, catX - 36));
+            let boxY = Math.max(84, catY - 178);
+
+            // Tail pointing down toward Cora/Lazy's head
+            const tailTipX = Math.max(boxX + 20, Math.min(boxX + boxW - 20, catX + 6));
+            const tailTipY = Math.max(boxY + boxH + 14, catY - 96);
+
+            // Drop shadow
+            ctx.fillStyle = '#090514';
+            ctx.beginPath();
+            ctx.roundRect(boxX + 5, boxY + 5, boxW, boxH, 16);
+            ctx.fill();
+
+            // Speech bubble body
+            ctx.fillStyle = '#ffe600';
+            ctx.strokeStyle = '#090514';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            // Comic speech tail triangle
+            ctx.beginPath();
+            ctx.moveTo(tailTipX - 10, boxY + boxH - 2);
+            ctx.lineTo(tailTipX, tailTipY);
+            ctx.lineTo(tailTipX + 12, boxY + boxH - 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Cover inner seam line of tail
+            ctx.fillStyle = '#ffe600';
+            ctx.fillRect(tailTipX - 9, boxY + boxH - 5, 20, 6);
+
+            // Formula title badge
+            ctx.fillStyle = '#090514';
+            ctx.font = '900 18px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(`⚡ ${bubbleData.symbol}`, boxX + 14, boxY + 10);
+
+            // Concise German rule explanation
+            ctx.fillStyle = '#160e2e';
+            ctx.font = '700 13px "Space Grotesk", sans-serif';
+            ctx.fillText(bubbleData.rule, boxX + 14, boxY + 36);
+
+            // Slow-Mo progress bar at top edge of bubble
+            const pct = Math.max(0, Math.min(1, runner.slowMoTimer / 2.5));
+            ctx.fillStyle = '#39ff14';
+            ctx.fillRect(boxX + 12, boxY + 4, (boxW - 24) * pct, 3.5);
+
+            ctx.restore();
+        }
+
+        function renderRunnerScene() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const groundY = h * 0.76;
+            const zone = VOLTAGE_SECTORS[runner.zoneIndex];
+
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+            bgGrad.addColorStop(0, zone.bgTop);
+            bgGrad.addColorStop(0.75, '#090514');
+            bgGrad.addColorStop(1, '#04020a');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Slow-Mo Neon Edge Aura when active
+            if (runner.slowMoTimer > 0) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 230, 0, 0.45)';
+                ctx.lineWidth = 10;
+                ctx.strokeRect(5, 5, w - 10, h - 10);
+                ctx.restore();
+            }
+
+            // Scrolling Circuit Grid
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+            ctx.lineWidth = 1.5;
+            const gridSpacing = 56;
+            const scrollOffset = (runner.distance * 0.35) % gridSpacing;
+            for (let x = -scrollOffset; x < w; x += gridSpacing) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, groundY); ctx.stroke();
+            }
+            for (let y = 44; y < groundY; y += gridSpacing) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // Ceiling Plasma Coils & Electric Arcs
+            const coilSpacing = 260;
+            const coilOffset = (runner.distance * 0.45) % coilSpacing;
+            for (let cx = -coilOffset + 80; cx < w + coilSpacing; cx += coilSpacing) {
+                ctx.save();
+                ctx.fillStyle = '#1b1138';
+                ctx.strokeStyle = '#090514';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(cx - 18, 0, 36, 38, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = zone.accent;
+                ctx.beginPath();
+                ctx.arc(cx, 42, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = zone.accent;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx + 9, 42);
+                const midX = cx + coilSpacing / 2;
+                const jitterY = 42 + Math.sin(animTime * 22 + cx) * 14;
+                ctx.lineTo(midX, jitterY);
+                ctx.lineTo(cx + coilSpacing - 9, 42);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Watermark Sector Title
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+            ctx.font = '900 28px "Space Grotesk", sans-serif';
+            const watermarkX = w - ((runner.distance * 0.22) % (w + 560));
+            ctx.fillText(zone.name, watermarkX, h * 0.28);
+            ctx.restore();
+
+            // Glowing High-Voltage Circuit Board Track
+            ctx.fillStyle = zone.ground;
+            ctx.fillRect(0, groundY, w, h - groundY);
+
+            ctx.strokeStyle = '#090514';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.lineTo(w, groundY);
+            ctx.stroke();
+
+            ctx.strokeStyle = zone.accent;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.lineTo(w, groundY);
+            ctx.stroke();
+
+            const tileW = 72;
+            const tileOffset = runner.distance % tileW;
+            for (let x = -tileOffset; x < w; x += tileW) {
+                ctx.fillStyle = zone.accent;
+                ctx.fillRect(x, groundY + 12, 32, 5);
+                ctx.fillStyle = '#090514';
+                ctx.beginPath();
+                ctx.arc(x + 48, groundY + 14.5, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffe600';
+                ctx.beginPath();
+                ctx.arc(x + 48, groundY + 14.5, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Collectible Volt-Orbs
+            formulaOrbs.forEach(orb => {
+                ctx.save();
+                ctx.translate(orb.x, orb.y + Math.sin(animTime * 5 + orb.x * 0.02) * 5);
+
+                const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, orb.radius + 10);
+                glow.addColorStop(0, 'rgba(57, 255, 20, 0.55)');
+                glow.addColorStop(1, 'rgba(57, 255, 20, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(0, 0, orb.radius + 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#160e2e';
+                ctx.strokeStyle = '#090514';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, orb.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = '#39ff14';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, orb.radius - 2, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffe600';
+                ctx.font = '900 10px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const shortLabel = orb.formula.symbol.length > 9
+                    ? orb.formula.symbol.split('=')[0].trim()
+                    : orb.formula.symbol;
+                ctx.fillText(shortLabel, 0, 0);
+                ctx.restore();
+            });
+
+            // Electricity Obstacles
+            obstacles.forEach(obs => {
+                const topY = groundY - obs.height + obs.yOffset;
+                ctx.save();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#090514';
+                ctx.lineJoin = 'round';
+
+                if (obs.type === 'resistor') {
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x - 6, topY + 20);
+                    ctx.lineTo(obs.x + obs.width + 6, topY + 20);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#090514';
+                    ctx.lineWidth = 3;
+                    ctx.fillStyle = '#e2c08d';
+                    ctx.beginPath();
+                    ctx.roundRect(obs.x, topY + 6, obs.width, obs.height - 6, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ff2a85'; ctx.fillRect(obs.x + 11, topY + 7.5, 5, obs.height - 9);
+                    ctx.fillStyle = '#00f0ff'; ctx.fillRect(obs.x + 23, topY + 7.5, 5, obs.height - 9);
+                    ctx.fillStyle = '#ffe600'; ctx.fillRect(obs.x + 39, topY + 7.5, 5, obs.height - 9);
+                } else if (obs.type === 'capacitor') {
+                    const midX = obs.x + obs.width / 2;
+                    ctx.fillStyle = '#00f0ff';
+                    ctx.beginPath();
+                    ctx.roundRect(obs.x + 4, topY, 11, obs.height, 3);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ff2a85';
+                    ctx.beginPath();
+                    ctx.roundRect(obs.x + obs.width - 15, topY, 11, obs.height, 3);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#ffe600';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x + 15, topY + 12);
+                    ctx.lineTo(midX, topY + 18 + Math.sin(animTime * 35) * 6);
+                    ctx.lineTo(obs.x + obs.width - 15, topY + 12);
+                    ctx.stroke();
+                } else if (obs.type === 'tesla') {
+                    const midX = obs.x + obs.width / 2;
+                    ctx.fillStyle = '#2e1a5e';
+                    ctx.beginPath();
+                    ctx.roundRect(obs.x + 4, groundY - 12, obs.width - 8, 12, 3);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.beginPath();
+                    ctx.rect(midX - 7, topY + 14, 14, obs.height - 26);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#00f0ff';
+                    ctx.beginPath();
+                    ctx.ellipse(midX, topY + 11, 16, 7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#39ff14';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(midX - 14, topY + 8);
+                    ctx.lineTo(midX - 22, topY - 4 + Math.cos(animTime * 30) * 4);
+                    ctx.moveTo(midX + 14, topY + 8);
+                    ctx.lineTo(midX + 22, topY - 4 + Math.sin(animTime * 30) * 4);
+                    ctx.stroke();
+                } else if (obs.type === 'electron') {
+                    const cx = obs.x + obs.width / 2;
+                    const cy = topY + obs.height / 2;
+
+                    ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, obs.width * 0.56, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#00f0ff';
+                    ctx.strokeStyle = '#090514';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, obs.width * 0.42, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#090514';
+                    ctx.font = '900 13px "Space Grotesk", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('e⁻', cx, cy + 1);
+                }
+                ctx.restore();
+            });
+
+            // Running / Jumping Cat with Plasma Shockwave Aura & Squash/Stretch
+            const catRenderY = runner.y || groundY;
+            ctx.save();
+            ctx.translate(runner.x, catRenderY);
+
+            if (runner.shockwaveTimer > 0) {
+                const progress = 1 - (runner.shockwaveTimer / 0.6);
+                ctx.save();
+                ctx.translate(0, -36);
+                ctx.strokeStyle = `rgba(57, 255, 20, ${1 - progress})`;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, 26 + progress * 44, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            if (runner.flipAngle > 0) {
+                ctx.translate(0, -38);
+                ctx.rotate(runner.flipAngle);
+                ctx.translate(0, 38);
+            }
+
+            const isAirborne = catRenderY < groundY - 2;
+            const squashY = isAirborne ? Math.max(0.88, Math.min(1.14, 1 - runner.vy * 0.00018)) : 1;
+            const runTilt = isAirborne ? (runner.vy * 0.00035) : Math.sin(animTime * 16) * 0.06;
+            const runCycle = isAirborne ? 0 : animTime * 18;
+            ctx.scale(1.18, 1.18);
+            drawCartoonCat(ctx, selectedCat, -runTilt, 0.35, animTime * 2.2, squashY, runCycle);
+            ctx.restore();
+
+            // Comic Speech Bubble above Cora/Lazy during 2.5s Slow-Mo
+            if (runner.slowMoTimer > 0 && runner.activeBubble) {
+                drawComicSpeechBubble(runner.x, catRenderY, runner.activeBubble);
+            }
+
+            // Electric Burst Particles
+            slimeDrops.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.strokeStyle = '#090514';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        // Start static background render on window load
+        window.onload = function () {
             resize();
-            renderScene();
+            renderCatPreviews();
+            updateMenuModeUI();
+            renderRunnerScene();
         };
     </script>
 </body>
