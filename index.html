@@ -1,1284 +1,1386 @@
 <!DOCTYPE html>
-<html lang="de" class="dark">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BALANCE PRO // Cora & Resy Edition</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fonts: Space Grotesk & JetBrains Mono für modernen Tech-/Skate-Look -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Space Grotesk"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
-
+    <title>Cora & Resy: Interdimensional Balance C-137</title>
+    <!-- Sci-Fi Cartoon Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Grotesk:wght@700;900&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: #090d16;
-            color: #f8fafc;
-            touch-action: none;
+        :root {
+            --space-void: #070412;
+            --portal-green: #39ff14;
+            --portal-lime: #a6ff00;
+            --portal-cyan: #00f0ff;
+            --toxic-purple: #b026ff;
+            --slime-pink: #ff2a85;
+            --acid-yellow: #ffe600;
+            --panel-bg: #120b24;
+            --ink-black: #090514;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             user-select: none;
             -webkit-user-select: none;
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--space-void);
+            color: #ffffff;
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            touch-action: none;
+        }
+
+        /* Top HUD im Comic-Look */
+        #hud {
+            width: 100%;
+            max-width: 640px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .stat-box {
+            background: var(--panel-bg);
+            border: 3px solid var(--ink-black);
+            box-shadow: 3px 3px 0px var(--portal-green);
+            padding: 6px 12px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            min-width: 84px;
+        }
+
+        .stat-box.right {
+            box-shadow: 3px 3px 0px var(--portal-cyan);
+            align-items: flex-end;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--portal-lime);
+            font-weight: 900;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 2px 2px 0px var(--ink-black);
+        }
+
+        .hud-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            max-width: 220px;
+        }
+
+        #combo-badge {
+            background: var(--portal-green);
+            border: 3px solid var(--ink-black);
+            box-shadow: 3px 3px 0px var(--ink-black);
+            color: var(--ink-black);
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+
+        #combo-badge.resy-mode {
+            background: var(--acid-yellow);
+        }
+
+        /* Toxic Portal Wasserwaage */
+        #level-container {
+            width: 100%;
+            max-width: 180px;
+            height: 16px;
+            background: #1c1136;
+            border: 3px solid var(--ink-black);
+            box-shadow: 3px 3px 0px var(--ink-black);
+            border-radius: 99px;
+            position: relative;
             overflow: hidden;
         }
 
-        /* Subtiles technisches Raster im Hintergrund */
-        .bg-tech-grid {
-            background-image: 
-                linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
-            background-size: 40px 40px;
+        #level-sweetspot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 100%;
+            background: rgba(57, 255, 20, 0.35);
+            border-left: 2px solid var(--portal-green);
+            border-right: 2px solid var(--portal-green);
         }
 
-        /* Neon-Glow Effekte */
-        .glow-emerald {
-            box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
-        }
-        .glow-amber {
-            box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
-        }
-
-        /* Gefahren-Pulsieren am Bildschirmrand */
-        @keyframes criticalBorder {
-            0%, 100% { box-shadow: inset 0 0 0px rgba(244, 63, 94, 0); }
-            50% { box-shadow: inset 0 0 50px rgba(244, 63, 94, 0.45); }
-        }
-        .critical-state {
-            animation: criticalBorder 0.55s infinite;
+        #level-bubble {
+            position: absolute;
+            top: 1px;
+            left: 50%;
+            width: 12px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid var(--ink-black);
+            transform: translateX(-50%);
         }
 
-        /* Glassmorphism Panels */
-        .panel-dark {
-            background: rgba(15, 23, 42, 0.86);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(51, 65, 85, 0.7);
+        /* Haupt-Canvas */
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: ew-resize;
+        }
+
+        /* Untere Steuerleiste */
+        #bottom-bar {
+            width: 100%;
+            max-width: 640px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .btn-group-left {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            background: var(--toxic-purple);
+            border: 3px solid var(--ink-black);
+            box-shadow: 3px 3px 0px var(--ink-black);
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: transform 0.1s;
+        }
+
+        .btn-small.cyan {
+            background: var(--portal-cyan);
+            color: var(--ink-black);
+        }
+
+        .btn-small:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--ink-black);
+        }
+
+        #control-hint {
+            background: rgba(18, 11, 36, 0.9);
+            border: 2px solid var(--ink-black);
+            box-shadow: 2px 2px 0px var(--ink-black);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--portal-cyan);
+            text-align: right;
+        }
+
+        /* Overlays (Start & Game Over) */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(24, 12, 54, 0.88) 0%, rgba(7, 4, 18, 0.96) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .card {
+            background: #160e2e;
+            border: 4px solid var(--ink-black);
+            box-shadow: 8px 8px 0px var(--portal-green);
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            max-width: 440px;
+            margin: auto;
+        }
+
+        .card.gameover-card {
+            box-shadow: 8px 8px 0px var(--slime-pink);
+        }
+
+        .title-sci {
+            font-family: 'Creepster', cursive;
+            font-size: 2.2rem;
+            letter-spacing: 0.04em;
+            color: var(--portal-cyan);
+            -webkit-text-stroke: 1.5px var(--ink-black);
+            text-shadow: 3px 3px 0px var(--portal-green), -1px -1px 0px var(--ink-black);
+            line-height: 1.05;
+            margin-bottom: 8px;
+        }
+
+        .dimension-tag {
+            display: inline-block;
+            background: var(--slime-pink);
+            color: #ffffff;
+            border: 2px solid var(--ink-black);
+            box-shadow: 2px 2px 0px var(--ink-black);
+            font-size: 0.7rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            transform: rotate(-1.5deg);
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+            line-height: 1.35;
+            font-weight: 700;
+        }
+
+        /* Charakterauswahl */
+        .cat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .cat-option {
+            background: #211545;
+            border: 3px solid var(--ink-black);
+            box-shadow: 4px 4px 0px var(--ink-black);
+            border-radius: 14px;
+            padding: 10px 8px;
+            cursor: pointer;
+            transition: transform 0.15s, background-color 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cat-option.selected[data-cat="cora"] {
+            background: #143628;
+            border-color: var(--portal-green);
+            box-shadow: 4px 4px 0px var(--portal-green);
+            transform: translateY(-2px);
+        }
+
+        .cat-option.selected[data-cat="resy"] {
+            background: #382a10;
+            border-color: var(--acid-yellow);
+            box-shadow: 4px 4px 0px var(--acid-yellow);
+            transform: translateY(-2px);
+        }
+
+        .cat-name {
+            font-weight: 900;
+            font-size: 1.15rem;
+            margin-top: 4px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 0px var(--ink-black);
+        }
+
+        .cat-tag {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 2px;
+            font-weight: 900;
+        }
+
+        .cat-desc {
+            font-size: 0.72rem;
+            color: #e2e8f0;
+            margin-top: 6px;
+            line-height: 1.25;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border: 3px solid var(--ink-black);
+            box-shadow: 4px 4px 0px var(--ink-black);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            background: var(--portal-green);
+            color: var(--ink-black);
+            margin-bottom: 10px;
+            transition: transform 0.1s;
+        }
+
+        .btn-primary.resy-btn {
+            background: var(--acid-yellow);
+        }
+
+        .btn-primary:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--ink-black);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 11px;
+            border: 3px solid var(--ink-black);
+            box-shadow: 3px 3px 0px var(--ink-black);
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            background: var(--portal-cyan);
+            color: var(--ink-black);
+            transition: transform 0.1s;
+        }
+
+        .btn-secondary:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--ink-black);
+        }
+
+        .score-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0 18px 0;
+        }
+
+        /* Warnbanner für Plumbus-Laser */
+        #alert-banner {
+            position: fixed;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1deg);
+            background: var(--slime-pink);
+            border: 3px solid var(--ink-black);
+            box-shadow: 4px 4px 0px var(--ink-black);
+            color: #ffffff;
+            padding: 6px 16px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            z-index: 15;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        #alert-banner.visible {
+            opacity: 1;
         }
     </style>
 </head>
-<body class="bg-tech-grid h-screen w-screen flex flex-col justify-between relative" id="app-body">
+<body>
 
-    <!-- TOP HUD: Telemetrie, Score, Combo & Audio -->
-    <header class="w-full px-4 pt-4 pb-2 z-10 max-w-4xl mx-auto flex items-center justify-between gap-2">
-        <!-- Links: Zeit & Punkte -->
-        <div class="flex items-center gap-2 sm:gap-3">
-            <div class="bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl">
-                <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400">Zeit</div>
-                <div class="text-xl sm:text-2xl font-mono font-extrabold text-white tabular-nums" id="hud-time">00.0s</div>
-            </div>
+    <!-- TOP HUD -->
+    <div id="hud">
+        <div class="stat-box">
+            <span class="stat-label">Schmeckles</span>
+            <span class="stat-value" id="score-display">0</span>
+        </div>
 
-            <div class="bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl">
-                <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400">Score</div>
-                <div class="text-xl sm:text-2xl font-mono font-extrabold text-emerald-400 tabular-nums" id="hud-score">0</div>
-            </div>
-
-            <!-- Sweet-Spot Combo Badge -->
-            <div id="combo-box" class="bg-slate-900/90 border border-slate-800 px-3 py-2 rounded-xl transition-all duration-200">
-                <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400">Combo</div>
-                <div class="text-xl sm:text-2xl font-mono font-extrabold text-slate-500 tabular-nums" id="hud-combo">1.0x</div>
+        <div class="hud-center">
+            <div id="combo-badge">1.0x PORTAL-FLOW</div>
+            <div id="level-container">
+                <div id="level-sweetspot"></div>
+                <div id="level-bubble"></div>
             </div>
         </div>
 
-        <!-- Rechts: Aktiver Rider & Controls -->
-        <div class="flex items-center gap-2">
-            <div class="hidden sm:flex items-center gap-2 bg-slate-900/90 border border-slate-800 px-3 py-2 rounded-xl">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" id="rider-dot"></span>
-                <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-200" id="hud-rider-name">CORA</span>
-            </div>
-
-            <button id="btn-sound" class="p-3 bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-xl text-slate-200 active:scale-95 transition" title="Audio umschalten">
-                <span id="icon-sound" class="text-base">🔊</span>
-            </button>
-
-            <button id="btn-menu" class="p-3 bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-xl text-slate-400 hover:text-white active:scale-95 transition text-xs font-mono font-bold" title="Rider wechseln / Menü">
-                MENU
-            </button>
-        </div>
-    </header>
-
-    <!-- TELEMETRIE-LEISTE: Neigungswinkel, Sweet-Spot (±3°) & Störungs-Anzeige -->
-    <section class="w-full px-4 z-10 max-w-lg mx-auto flex flex-col gap-1.5">
-        <div class="flex justify-between items-center text-[11px] font-mono">
-            <span class="text-slate-400" id="hud-angle">0.0°</span>
-            <span id="hud-event-status" class="font-bold tracking-wider uppercase text-emerald-400">● SWEET SPOT AKTIV</span>
-            <span class="text-slate-400" id="hud-wind">WIND: 0%</span>
-        </div>
-
-        <!-- Präzisions-Wasserwaage -->
-        <div class="w-full h-6 bg-slate-900 border border-slate-800 rounded-lg relative overflow-hidden shadow-inner">
-            <!-- Sweet Spot Zone (±3° in der Mitte) -->
-            <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-12 bg-emerald-500/15 border-x border-emerald-400/60 flex items-center justify-center">
-                <div class="w-0.5 h-full bg-emerald-400/40"></div>
-            </div>
-            <!-- Kritische Zonen links & rechts -->
-            <div class="absolute top-0 bottom-0 left-0 w-8 bg-rose-500/15 border-r border-rose-500/30"></div>
-            <div class="absolute top-0 bottom-0 right-0 w-8 bg-rose-500/15 border-l border-rose-500/30"></div>
-
-            <!-- Neigungs-Indikator (Marker) -->
-            <div id="tilt-marker" class="absolute top-1 bottom-1 w-2.5 rounded-sm bg-emerald-400 shadow-[0_0_10px_#34d399] left-1/2 -translate-x-1/2 transition-colors duration-100"></div>
-        </div>
-    </section>
-
-    <!-- MAIN CANVAS: Balance Board, Korkrolle & Vektor-Katze -->
-    <main class="flex-1 w-full relative flex items-center justify-center overflow-hidden" id="canvas-wrapper">
-        <canvas id="board-canvas" class="w-full h-full block cursor-ew-resize"></canvas>
-
-        <!-- Interaktiver Laserpunkt / Ablenkungs-Warnung im Canvas-Bereich -->
-        <div id="distraction-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-rose-950/90 border border-rose-500/60 text-rose-200 px-4 py-1.5 rounded-full text-xs font-mono font-bold tracking-wide shadow-lg flex items-center gap-2 pointer-events-none">
-            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-            <span id="distraction-text">GEWICHTSVERLAGERUNG!</span>
-        </div>
-    </main>
-
-    <!-- FOOTER CONTROLS: Kalibrierung & Eingabemodus-Anzeige -->
-    <footer class="w-full px-4 pb-5 pt-1 z-10 max-w-4xl mx-auto flex items-center justify-between gap-3">
-        <div class="text-[11px] font-mono text-slate-500" id="input-mode-label">
-            MODUS: BEREIT
-        </div>
-
-        <div class="flex items-center gap-2">
-            <!-- Umschalter Sensor / Touch-Drag -->
-            <button id="btn-toggle-input" class="hidden px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono rounded-lg active:scale-95 transition">
-                ⇄ Touch/Maus
-            </button>
-
-            <!-- Nullpunkt Kalibrierung -->
-            <button id="btn-calibrate" class="hidden px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-mono font-bold rounded-lg active:scale-95 transition flex items-center gap-1.5">
-                <span>⌖</span> Nullpunkt
-            </button>
-        </div>
-    </footer>
-
-    <!-- START & CHARAKTER-AUSWAHL MODAL -->
-    <div id="modal-start" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-        <div class="panel-dark w-full max-w-xl rounded-2xl p-6 sm:p-8 shadow-2xl my-auto">
-            <!-- Header -->
-            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
-                <div>
-                    <div class="text-xs font-mono uppercase tracking-widest text-emerald-400">Board Balance Simulation</div>
-                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-0.5">CORA & RESY PRO</h1>
-                </div>
-                <div class="text-right font-mono text-xs text-slate-400">
-                    <div>SWEET SPOT: ±3.0°</div>
-                    <div>MAX TILT: ±24.0°</div>
-                </div>
-            </div>
-
-            <!-- Charakterauswahl -->
-            <div class="mb-6">
-                <label class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">1. Wähle deinen Rider</label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    
-                    <!-- Karte: CORA -->
-                    <button type="button" id="select-cora" class="rider-card text-left p-4 rounded-xl border-2 border-emerald-500 bg-slate-900/90 transition-all relative overflow-hidden group">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-lg font-bold text-white flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-full bg-white border border-slate-500 inline-block"></span>
-                                CORA
-                            </span>
-                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">AGIL // PRO</span>
-                        </div>
-                        <p class="text-xs text-slate-400 mb-3">Schwarz-weißer Tuxedo-Look. Extrem schnelle Reaktion und hohe Agilität, erfordert präzise Kontrolle.</p>
-                        
-                        <!-- Mini-Stats -->
-                        <div class="space-y-1.5 text-[11px] font-mono">
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-500">Agilität</span>
-                                <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-400 w-[92%]"></div></div>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-500">Stabilität</span>
-                                <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-slate-400 w-[62%]"></div></div>
-                            </div>
-                            <div class="pt-1 border-t border-slate-800/80 flex justify-between text-slate-300">
-                                <span>Bestscore:</span>
-                                <span id="stat-cora-best" class="text-emerald-400 font-bold">0 PTS (0.0s)</span>
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Karte: RESY -->
-                    <button type="button" id="select-resy" class="rider-card text-left p-4 rounded-xl border-2 border-slate-800 hover:border-slate-700 bg-slate-900/50 transition-all relative overflow-hidden group">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-lg font-bold text-white flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-full bg-amber-600 inline-block"></span>
-                                RESY
-                            </span>
-                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">STABIL // FLOW</span>
-                        </div>
-                        <p class="text-xs text-slate-400 mb-3">Braun-getigert mit weißem Latz. Ruhiger Schwerpunkt und höhere Trägheit gegen plötzliche Windböen.</p>
-                        
-                        <!-- Mini-Stats -->
-                        <div class="space-y-1.5 text-[11px] font-mono">
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-500">Agilität</span>
-                                <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-slate-400 w-[68%]"></div></div>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-500">Stabilität</span>
-                                <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400 w-[90%]"></div></div>
-                            </div>
-                            <div class="pt-1 border-t border-slate-800/80 flex justify-between text-slate-300">
-                                <span>Bestscore:</span>
-                                <span id="stat-resy-best" class="text-amber-400 font-bold">0 PTS (0.0s)</span>
-                            </div>
-                        </div>
-                    </button>
-
-                </div>
-            </div>
-
-            <!-- Steuerungs-Hinweis -->
-            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 mb-6 text-xs text-slate-400 flex items-start gap-3">
-                <span class="text-emerald-400 font-mono font-bold text-sm mt-0.5">[i]</span>
-                <div>
-                    <strong class="text-slate-200">Steuerung:</strong> Auf dem Smartphone neigst du das Gerät wie ein echtes Brett (inkl. iOS-Sensorfreigabe). Auf dem Desktop oder in der Vorschau kannst du alternativ sofort per <strong>Touch/Maus ziehen</strong> oder mit den <strong>Pfeiltasten</strong> steuern.
-                </div>
-            </div>
-
-            <!-- Start-Buttons -->
-            <div class="flex flex-col sm:flex-row gap-3">
-                <button id="btn-start-sensor" class="flex-1 py-4 px-5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition flex items-center justify-center gap-2">
-                    <span>📱</span> Mit Handy-Sensor starten
-                </button>
-                <button id="btn-start-touch" class="py-4 px-5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm uppercase tracking-wider rounded-xl border border-slate-700 active:scale-[0.98] transition flex items-center justify-center gap-2">
-                    <span>🖱️</span> Touch / Desktop
-                </button>
-            </div>
+        <div class="stat-box right">
+            <span class="stat-label">Zeit C-137</span>
+            <span class="stat-value" id="time-display">0.0s</span>
         </div>
     </div>
 
-    <!-- GAME OVER MODAL -->
-    <div id="modal-gameover" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-        <div class="panel-dark w-full max-w-md rounded-2xl p-6 sm:p-8 shadow-2xl text-center">
-            <div class="inline-block px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono text-xs font-bold uppercase tracking-widest mb-3">
-                WIPEOUT // BOARD TOUCHDOWN
-            </div>
-            
-            <h2 class="text-2xl font-bold text-white mb-1" id="go-title">Cora ist abgerutscht!</h2>
-            <p class="text-xs text-slate-400 mb-6" id="go-subtitle">Der Neigungswinkel hat das Limit von 24° überschritten.</p>
+    <div id="alert-banner">☢️ PLUMBUS-LASER! GEGENHALTEN!</div>
 
-            <!-- Ergebnis-Grid -->
-            <div class="grid grid-cols-3 gap-2.5 mb-6 font-mono">
-                <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
-                    <div class="text-[10px] text-slate-500 uppercase">Score</div>
-                    <div class="text-lg font-extrabold text-emerald-400 mt-0.5" id="go-score">0</div>
+    <!-- HAUPT-CANVAS -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- UNTERE STEUERLEISTE -->
+    <div id="bottom-bar">
+        <div class="btn-group-left">
+            <button class="btn-small" id="recalibrate-btn">⌖ Nullpunkt</button>
+            <button class="btn-small cyan" id="sound-toggle-btn">🔊 Ton</button>
+        </div>
+        <div id="control-hint">Steuerung: Touch / Maus</div>
+    </div>
+
+    <!-- START & CHARAKTER-AUSWAHL OVERLAY -->
+    <div class="overlay" id="start-overlay">
+        <div class="card">
+            <div class="dimension-tag">Dimension C-137 // Wubba Lubba Dub Dub</div>
+            <div class="title-sci">CORA &amp; RESY<br>PORTAL BALANCE</div>
+            <p class="subtitle">Surfe auf dem Anti-Grav-Deck über dem Säure-Portal! Bleib im grünen Bereich (±3°) für Mega-Multis und widerstehe Plasma-Böen.</p>
+
+            <div class="cat-grid">
+                <!-- Cora -->
+                <div class="cat-option selected" data-cat="cora" id="select-cora">
+                    <canvas id="preview-cora" width="84" height="84"></canvas>
+                    <div class="cat-name" style="color: var(--portal-green);">Cora</div>
+                    <div class="cat-tag" style="color: var(--portal-cyan);">Mad Scientist // Pro</div>
+                    <div class="cat-desc">Laborkittel &amp; stachelige Rick-Haare. Super agil, extrem bissig!</div>
                 </div>
-                <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
-                    <div class="text-[10px] text-slate-500 uppercase">Zeit</div>
-                    <div class="text-lg font-extrabold text-white mt-0.5" id="go-time">0.0s</div>
-                </div>
-                <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
-                    <div class="text-[10px] text-slate-500 uppercase">Max Streak</div>
-                    <div class="text-lg font-extrabold text-amber-400 mt-0.5" id="go-streak">0.0s</div>
+
+                <!-- Resy -->
+                <div class="cat-option" data-cat="resy" id="select-resy">
+                    <canvas id="preview-resy" width="84" height="84"></canvas>
+                    <div class="cat-name" style="color: var(--acid-yellow);">Resy</div>
+                    <div class="cat-tag" style="color: var(--slime-pink);">Sidekick // Flow</div>
+                    <div class="cat-desc">Gelbes Morty-Shirt &amp; kühler Kopf. Stabilisiert auch fiese Böen.</div>
                 </div>
             </div>
 
-            <div id="go-record-banner" class="hidden mb-5 py-2 px-4 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold">
-                ★ NEUER REKORD FÜR <span id="go-record-rider">CORA</span>!
+            <button class="btn-primary" id="start-sensor-btn">📱 Mit Handy-Gyro starten</button>
+            <button class="btn-secondary" id="start-touch-btn">👆 Mit Touch / Maus spielen</button>
+        </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div class="overlay hidden" id="gameover-overlay">
+        <div class="card gameover-card">
+            <div class="dimension-tag" style="background: var(--acid-yellow); color: #000;">DIMENSION KOLLABIERT</div>
+            <div class="title-sci" style="color: var(--slime-pink); text-shadow: 3px 3px 0px var(--acid-yellow);">INS PORTAL GEFALLEN!</div>
+            <p class="subtitle" id="gameover-reason">Das Hover-Board ist in Dimension X-99 abgedriftet.</p>
+
+            <div class="score-summary">
+                <div class="stat-box">
+                    <span class="stat-label">Schmeckles</span>
+                    <span class="stat-value" id="final-score">0</span>
+                </div>
+                <div class="stat-box right">
+                    <span class="stat-label">Rekordzeit</span>
+                    <span class="stat-value" id="best-time">0.0s</span>
+                </div>
             </div>
 
-            <div class="flex flex-col gap-2.5">
-                <button id="btn-restart" class="w-full py-3.5 px-5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">
-                    ↻ Direkt nochmal
-                </button>
-                <button id="btn-change-rider" class="w-full py-3 px-5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs uppercase tracking-wider rounded-xl border border-slate-700 transition">
-                    Rider wechseln / Statistik
-                </button>
-            </div>
+            <button class="btn-primary" id="restart-btn">↻ Neues Portal öffnen</button>
+            <button class="btn-secondary" id="change-cat-btn">Charakter wechseln</button>
         </div>
     </div>
 
     <script>
         /**
-         * BALANCE PRO // CORA & RESY EDITION
-         * - Eigenständige 2D-Vektor-Zeichnung der beiden Katzen (Cora & Resy) auf dem Board
-         * - Realistische Rolle-und-Brett-Physik mit Schwerpunktverlagerung & Ablenkungs-Events
-         * - Natives Web Audio API Sounddesign (ohne externe Abhängigkeiten)
-         * - Multi-Input: Gyroskop (iOS/Android), Touch-Drag und Maus/Tastatur
+         * CORA & RESY: INTERDIMENSIONAL BALANCE C-137
+         * Sci-Fi Cartoon Balance Board Simulation mit Web Audio Synth,
+         * 2D-Vektor-Illustrationen und Gyro-/Touch-/Maus-/Tastatur-Steuerung.
          */
 
-        // --- DOM REFERENZEN ---
-        const canvas = document.getElementById('board-canvas');
+        // --- WEB AUDIO SYNTH ENGINE ---
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+            playTone(freq, type, duration, vol = 0.08, slideTo = null) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            }
+            playComboUp(mult) {
+                this.playTone(300 + mult * 110, 'sawtooth', 0.22, 0.06, 600 + mult * 140);
+            }
+            playLaser() {
+                this.playTone(980, 'square', 0.18, 0.05, 220);
+            }
+            playCrash() {
+                this.playTone(180, 'sawtooth', 0.55, 0.14, 38);
+            }
+        }
+        const sfx = new SoundFX();
+
+        // --- RESPONSIVE CANVAS SETUP ---
+        const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        const wrapper = document.getElementById('canvas-wrapper');
-        const appBody = document.getElementById('app-body');
 
-        const hudTime = document.getElementById('hud-time');
-        const hudScore = document.getElementById('hud-score');
-        const hudCombo = document.getElementById('hud-combo');
-        const comboBox = document.getElementById('combo-box');
-        const hudRiderName = document.getElementById('hud-rider-name');
-        const riderDot = document.getElementById('rider-dot');
-        const hudAngle = document.getElementById('hud-angle');
-        const hudEventStatus = document.getElementById('hud-event-status');
-        const hudWind = document.getElementById('hud-wind');
-        const tiltMarker = document.getElementById('tilt-marker');
-        const distractionBanner = document.getElementById('distraction-banner');
-        const distractionText = document.getElementById('distraction-text');
-        const inputModeLabel = document.getElementById('input-mode-label');
-
-        const modalStart = document.getElementById('modal-start');
-        const modalGameover = document.getElementById('modal-gameover');
-
-        const btnStartSensor = document.getElementById('btn-start-sensor');
-        const btnStartTouch = document.getElementById('btn-start-touch');
-        const btnRestart = document.getElementById('btn-restart');
-        const btnChangeRider = document.getElementById('btn-change-rider');
-        const btnCalibrate = document.getElementById('btn-calibrate');
-        const btnToggleInput = document.getElementById('btn-toggle-input');
-        const btnSound = document.getElementById('btn-sound');
-        const iconSound = document.getElementById('icon-sound');
-        const btnMenu = document.getElementById('btn-menu');
-
-        const cardCora = document.getElementById('select-cora');
-        const cardResy = document.getElementById('select-resy');
-
-        // --- CHARAKTER-DEFINITIONEN & PHYSIK-PROFILE ---
-        const RIDERS = {
-            cora: {
-                id: 'cora',
-                name: 'CORA',
-                accentColor: '#34d399', // Emerald Neon
-                responseSpeed: 2.35,    // Sehr direkte Reaktion
-                damping: 0.87,          // Etwas weniger Dämpfung (agil/nervös)
-                gravityScale: 2.75,     // Kippt schneller, wenn unaufmerksam
-                weightShiftFactor: 1.15 // Reagiert stärker auf Laserpunkt-Ablenkungen
-            },
-            resy: {
-                id: 'resy',
-                name: 'RESY',
-                accentColor: '#fbbf24', // Amber Neon
-                responseSpeed: 1.85,    // Sanftere, kontrollierte Reaktion
-                damping: 0.91,          // Mehr Trägheit & Stabilität
-                gravityScale: 2.35,     // Gutmütigeres Kippverhalten
-                weightShiftFactor: 0.85 // Bleibt ruhiger bei Störungen
-            }
-        };
-
-        let selectedRiderKey = 'cora';
-
-        // --- HIGHSCORE & STATISTIK SPEICHER ---
-        const defaultStats = {
-            cora: { bestScore: 0, bestTime: 0, bestStreak: 0 },
-            resy: { bestScore: 0, bestTime: 0, bestStreak: 0 }
-        };
-
-        let stats = JSON.parse(localStorage.getItem('bb_cat_stats_v1')) || defaultStats;
-
-        function updateStatsDisplay() {
-            document.getElementById('stat-cora-best').textContent = `${stats.cora.bestScore} PTS (${stats.cora.bestTime.toFixed(1)}s)`;
-            document.getElementById('stat-resy-best').textContent = `${stats.resy.bestScore} PTS (${stats.resy.bestTime.toFixed(1)}s)`;
-        }
-        updateStatsDisplay();
-
-        // --- SPIELZUSTAND ---
-        let state = 'MENU'; // 'MENU', 'PLAYING', 'GAMEOVER'
-        let inputMode = 'TOUCH'; // 'SENSOR' oder 'TOUCH'
-        let soundOn = true;
-
-        let startTime = 0;
-        let elapsedTime = 0;
-        let score = 0;
-        let combo = 1.0;
-        let currentSweetStreak = 0;
-        let maxSweetStreak = 0;
-
-        // Physik-Variablen
-        const phys = {
-            angle: 0,               // Brettwinkel in Radiant
-            angVel: 0,              // Winkelgeschwindigkeit
-            maxAngle: 0.4189,       // 24 Grad in Radiant
-            sweetAngle: 0.0523,     // 3 Grad Sweet-Spot
-            rollerNorm: 0,          // Position der Korkrolle (-1 bis 1)
-            wind: 0,                // Aktuelle Seitenwind-Kraft
-            targetWind: 0,
-            catLean: 0,             // Gewichtsverlagerung der Katze auf dem Brett (-1 bis 1)
-            laserActive: false,     // Laserpunkt-Ablenkung aktiv?
-            laserSide: 0,           // -1 (links) oder +1 (rechts)
-            laserTimer: 0
-        };
-
-        // Sensor- & Eingabedaten
-        const sensors = {
-            gamma: 0,
-            beta: 0,
-            offsetGamma: 0,
-            offsetBeta: 0,
-            active: false,
-            needsZero: true
-        };
-
-        const manualInput = {
-            pointerActive: false,
-            pointerNorm: 0,
-            keyLeft: false,
-            keyRight: false
-        };
-
-        let particles = [];
-
-        // --- NATIVES WEB AUDIO API SOUNDSYSTEM ---
-        let audioCtx = null;
-        let lastBeepTime = 0;
-
-        function ensureAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
-
-        function playTone(freq, type, duration, vol = 0.12) {
-            if (!soundOn) return;
-            ensureAudio();
-            if (!audioCtx) return;
-
-            try {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
-        }
-
-        btnSound.addEventListener('click', () => {
-            soundOn = !soundOn;
-            iconSound.textContent = soundOn ? '🔊' : '🔇';
-            if (soundOn) playTone(520, 'sine', 0.1, 0.1);
-        });
-
-        // --- RIDER AUSWAHL LOGIK ---
-        function selectRider(key) {
-            selectedRiderKey = key;
-            const r = RIDERS[key];
-
-            if (key === 'cora') {
-                cardCora.className = 'rider-card text-left p-4 rounded-xl border-2 border-emerald-500 bg-slate-900/90 transition-all relative overflow-hidden';
-                cardResy.className = 'rider-card text-left p-4 rounded-xl border-2 border-slate-800 hover:border-slate-700 bg-slate-900/50 transition-all relative overflow-hidden';
-                riderDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-            } else {
-                cardResy.className = 'rider-card text-left p-4 rounded-xl border-2 border-amber-500 bg-slate-900/90 transition-all relative overflow-hidden';
-                cardCora.className = 'rider-card text-left p-4 rounded-xl border-2 border-slate-800 hover:border-slate-700 bg-slate-900/50 transition-all relative overflow-hidden';
-                riderDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-            }
-
-            hudRiderName.textContent = r.name;
-            playTone(key === 'cora' ? 620 : 440, 'triangle', 0.08, 0.08);
-        }
-
-        cardCora.addEventListener('click', () => selectRider('cora'));
-        cardResy.addEventListener('click', () => selectRider('resy'));
-
-        // --- CANVAS SIZING ---
-        let W = 0, H = 0;
         function resize() {
-            const rect = wrapper.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            W = rect.width;
-            H = rect.height;
-            canvas.width = W * dpr;
-            canvas.height = H * dpr;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (!isPlaying) renderScene();
         }
         window.addEventListener('resize', resize);
-        resize();
 
-        // --- SENSOR & INPUT HANDLER ---
-        function onDeviceOrientation(e) {
-            if (e.gamma === null && e.beta === null) return;
-            sensors.active = true;
-            sensors.gamma = e.gamma || 0;
-            sensors.beta = e.beta || 0;
-
-            if (sensors.needsZero) {
-                zeroSensors();
+        // --- CHARAKTER PROFILE ---
+        const CAT_STATS = {
+            cora: {
+                name: 'Cora (C-137)',
+                accent: '#39ff14',
+                secondary: '#00f0ff',
+                gravity: 0.00148,
+                controlPower: 0.00215,
+                damping: 0.965,
+                distractionSensitivity: 1.25
+            },
+            resy: {
+                name: 'Resy (Sidekick)',
+                accent: '#ffe600',
+                secondary: '#ff2a85',
+                gravity: 0.00106,
+                controlPower: 0.00158,
+                damping: 0.955,
+                distractionSensitivity: 0.85
             }
+        };
+
+        let selectedCat = 'cora';
+        let controlMode = 'touch';
+        let isPlaying = false;
+
+        // Physik-Variablen
+        let boardAngle = 0;
+        let angularVelocity = 0;
+        const MAX_ANGLE = 0.48;
+        const SWEET_SPOT = 0.055; // ~3.1 Grad
+
+        // Eingaben
+        let rawGamma = 0;
+        let zeroGamma = 0;
+        let sensorDetected = false;
+        let touchInput = 0;
+        let isDragging = false;
+        let dragStartX = 0;
+
+        // Spielstand & Highscore
+        let elapsedTime = 0;
+        let score = 0;
+        let sweetSpotTime = 0;
+        let multiplier = 1.0;
+        let bestTime = parseFloat(localStorage.getItem('bb_rm_best_time') || '0');
+
+        // Störungen & Partikel
+        let windForce = 0;
+        let laserActive = false;
+        let laserSide = 1;
+        let laserTimer = 0;
+        let nextEventTime = 4.5;
+
+        const stars = Array.from({ length: 55 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            size: Math.random() * 2.5 + 1,
+            color: ['#39ff14', '#00f0ff', '#ff2a85', '#ffe600', '#ffffff'][Math.floor(Math.random() * 5)],
+            speed: Math.random() * 0.2 + 0.05
+        }));
+
+        const slimeDrops = [];
+
+        // --- RICK & MORTY CARTOON KATZEN-RENDERER ---
+        function drawCartoonCat(targetCtx, catType, tiltAngle, laserDir, timeSec) {
+            targetCtx.save();
+            targetCtx.lineJoin = 'round';
+            targetCtx.lineCap = 'round';
+
+            const lean = -tiltAngle * 0.68 + (laserDir * 0.15);
+            const tailWag = Math.sin(timeSec * 7) * 0.22 - tiltAngle * 1.5;
+            const armLeftAngle = -0.4 - tiltAngle * 1.25;
+            const armRightAngle = 0.4 - tiltAngle * 1.25;
+            const inkColor = '#090514';
+
+            // 1. Schwanz mit dicker Comic-Outline
+            targetCtx.save();
+            targetCtx.translate(0, -16);
+            targetCtx.rotate(tailWag);
+            targetCtx.lineWidth = 11;
+            targetCtx.strokeStyle = inkColor;
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, 0);
+            targetCtx.quadraticCurveTo(-26, -24, -15, -50);
+            targetCtx.stroke();
+
+            targetCtx.lineWidth = 6;
+            targetCtx.strokeStyle = catType === 'cora' ? '#23202e' : '#85694e';
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, 0);
+            targetCtx.quadraticCurveTo(-26, -24, -15, -50);
+            targetCtx.stroke();
+
+            if (catType === 'cora') {
+                targetCtx.strokeStyle = '#ffffff';
+                targetCtx.beginPath();
+                targetCtx.moveTo(-18, -41);
+                targetCtx.lineTo(-15, -50);
+                targetCtx.stroke();
+            }
+            targetCtx.restore();
+
+            targetCtx.rotate(lean);
+
+            // 2. Beine & Pfoten
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.strokeStyle = inkColor;
+            targetCtx.lineWidth = 3;
+            targetCtx.beginPath();
+            targetCtx.roundRect(-17, -14, 11, 15, 5);
+            targetCtx.roundRect(6, -14, 11, 15, 5);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // 3. Torso (Cora = Weißer Laborkittel | Resy = Gelbes Morty-Shirt)
+            if (catType === 'cora') {
+                // Schwarz-weißes Tuxedo-Fell darunter
+                targetCtx.fillStyle = '#23202e';
+                targetCtx.beginPath();
+                targetCtx.ellipse(0, -34, 19, 25, 0, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.stroke();
+
+                // Cyan-Shirt
+                targetCtx.fillStyle = '#00f0ff';
+                targetCtx.beginPath();
+                targetCtx.ellipse(0, -33, 9, 18, 0, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                // Offener weißer Laborkittel
+                targetCtx.fillStyle = '#f8fafc';
+                targetCtx.beginPath();
+                targetCtx.moveTo(-11, -52);
+                targetCtx.lineTo(-21, -15);
+                targetCtx.lineTo(-7, -15);
+                targetCtx.lineTo(-5, -45);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(11, -52);
+                targetCtx.lineTo(21, -15);
+                targetCtx.lineTo(7, -15);
+                targetCtx.lineTo(5, -45);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+            } else {
+                // Resy im knallgelben Morty-Shirt
+                targetCtx.fillStyle = '#ffe600';
+                targetCtx.beginPath();
+                targetCtx.ellipse(0, -34, 20, 25, 0, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.stroke();
+
+                // Weißer Brustlatz am Kragen
+                targetCtx.fillStyle = '#ffffff';
+                targetCtx.beginPath();
+                targetCtx.arc(0, -52, 7, 0, Math.PI);
+                targetCtx.fill();
+                targetCtx.stroke();
+            }
+
+            // 4. Balancierende Arme
+            targetCtx.save();
+            targetCtx.translate(-16, -46);
+            targetCtx.rotate(armLeftAngle);
+            targetCtx.fillStyle = catType === 'cora' ? '#f8fafc' : '#ffe600';
+            targetCtx.beginPath();
+            targetCtx.roundRect(-22, -4.5, 22, 9, 4);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.beginPath();
+            targetCtx.arc(-23, 0, 5, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+
+            targetCtx.save();
+            targetCtx.translate(16, -46);
+            targetCtx.rotate(armRightAngle);
+            targetCtx.fillStyle = catType === 'cora' ? '#f8fafc' : '#ffe600';
+            targetCtx.beginPath();
+            targetCtx.roundRect(0, -4.5, 22, 9, 4);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.beginPath();
+            targetCtx.arc(23, 0, 5, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+
+            // 5. Kopf mit Rick-&-Morty-Details
+            targetCtx.save();
+            targetCtx.translate(laserDir * 3.5, -67);
+            targetCtx.rotate(laserDir * 0.14);
+
+            // Ohren
+            targetCtx.fillStyle = catType === 'cora' ? '#23202e' : '#85694e';
+            targetCtx.beginPath();
+            targetCtx.moveTo(-19, -5); targetCtx.lineTo(-16, -26); targetCtx.lineTo(-4, -12);
+            targetCtx.moveTo(19, -5); targetCtx.lineTo(16, -26); targetCtx.lineTo(4, -12);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // Innenohren
+            targetCtx.fillStyle = '#ff2a85';
+            targetCtx.beginPath();
+            targetCtx.moveTo(-15, -8); targetCtx.lineTo(-14, -20); targetCtx.lineTo(-7, -12);
+            targetCtx.moveTo(15, -8); targetCtx.lineTo(14, -20); targetCtx.lineTo(7, -12);
+            targetCtx.fill();
+
+            // Kopfform
+            targetCtx.fillStyle = catType === 'cora' ? '#23202e' : '#85694e';
+            targetCtx.beginPath();
+            targetCtx.ellipse(0, -2, 21, 17, 0, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // Stachelige blaue Rick-Haare bei Cora
+            if (catType === 'cora') {
+                targetCtx.fillStyle = '#00f0ff';
+                targetCtx.beginPath();
+                targetCtx.moveTo(-12, -16);
+                targetCtx.lineTo(-16, -28);
+                targetCtx.lineTo(-6, -21);
+                targetCtx.lineTo(0, -31);
+                targetCtx.lineTo(6, -21);
+                targetCtx.lineTo(16, -28);
+                targetCtx.lineTo(12, -16);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.stroke();
+            } else {
+                // Tigerstreifen bei Resy
+                targetCtx.strokeStyle = '#4a3b2c';
+                targetCtx.lineWidth = 2.2;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-5, -17); targetCtx.lineTo(-3, -13);
+                targetCtx.moveTo(0, -18); targetCtx.lineTo(0, -13);
+                targetCtx.moveTo(5, -17); targetCtx.lineTo(3, -13);
+                targetCtx.stroke();
+            }
+
+            // Weiße Gesichtszeichnung
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, -10);
+            targetCtx.lineTo(-12, 9);
+            targetCtx.quadraticCurveTo(0, 15, 12, 9);
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            // Große Cartoon-Augen mit krakeligen Stern-Pupillen
+            const pupilShift = Math.max(-2.5, Math.min(2.5, tiltAngle * 6 + laserDir * 2.5));
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.strokeStyle = inkColor;
+            targetCtx.lineWidth = 2.5;
+            targetCtx.beginPath();
+            targetCtx.arc(-8.5, -2, 6.2, 0, Math.PI * 2);
+            targetCtx.arc(8.5, -2, 6.2, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            function drawAsteriskPupil(px, py) {
+                targetCtx.strokeStyle = inkColor;
+                targetCtx.lineWidth = 1.8;
+                targetCtx.beginPath();
+                targetCtx.moveTo(px - 2.3, py); targetCtx.lineTo(px + 2.3, py);
+                targetCtx.moveTo(px, py - 2.3); targetCtx.lineTo(px, py + 2.3);
+                targetCtx.moveTo(px - 1.6, py - 1.6); targetCtx.lineTo(px + 1.6, py + 1.6);
+                targetCtx.moveTo(px - 1.6, py + 1.6); targetCtx.lineTo(px + 1.6, py - 1.6);
+                targetCtx.stroke();
+            }
+            drawAsteriskPupil(-8.5 + pupilShift, -2);
+            drawAsteriskPupil(8.5 + pupilShift, -2);
+
+            // Monobraue bei Cora
+            if (catType === 'cora') {
+                targetCtx.strokeStyle = '#00f0ff';
+                targetCtx.lineWidth = 3;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-13, -9);
+                targetCtx.quadraticCurveTo(0, -6, 13, -9);
+                targetCtx.stroke();
+            }
+
+            // Nase
+            targetCtx.fillStyle = '#ff2a85';
+            targetCtx.beginPath();
+            targetCtx.arc(0, 4, 2.5, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            // Typischer W-förmiger Cartoon-Mund
+            targetCtx.strokeStyle = inkColor;
+            targetCtx.lineWidth = 2;
+            targetCtx.beginPath();
+            targetCtx.moveTo(-5, 8.5);
+            targetCtx.quadraticCurveTo(-2.5, 11.5, 0, 8.5);
+            targetCtx.quadraticCurveTo(2.5, 11.5, 5, 8.5);
+            targetCtx.stroke();
+
+            // Grüner Portal-Schleim bei Cora bei starker Neigung
+            if (catType === 'cora' && Math.abs(tiltAngle) > 0.14) {
+                targetCtx.fillStyle = '#39ff14';
+                targetCtx.beginPath();
+                targetCtx.ellipse(4, 12.5, 2.2, 3.8, 0, 0, Math.PI * 2);
+                targetCtx.fill();
+            }
+
+            targetCtx.restore();
+            targetCtx.restore();
         }
 
-        function zeroSensors() {
-            sensors.offsetGamma = sensors.gamma;
-            sensors.offsetBeta = sensors.beta;
-            sensors.needsZero = false;
-            playTone(880, 'sine', 0.09, 0.1);
-            if ('vibrate' in navigator) try { navigator.vibrate(25); } catch (e) {}
+        // Charakter-Vorschauen im Startmenü zeichnen
+        function renderCatPreviews() {
+            ['cora', 'resy'].forEach(cat => {
+                const pCanvas = document.getElementById(`preview-${cat}`);
+                const pCtx = pCanvas.getContext('2d');
+                pCtx.clearRect(0, 0, 84, 84);
+                pCtx.save();
+                pCtx.translate(42, 78);
+                pCtx.scale(0.84, 0.84);
+                drawCartoonCat(pCtx, cat, 0, 0, 0.5);
+                pCtx.restore();
+            });
         }
+        renderCatPreviews();
 
-        // Start mit Sensor (inkl. iOS 13+ Permission)
-        btnStartSensor.addEventListener('click', async () => {
-            ensureAudio();
-            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-                try {
-                    const res = await DeviceOrientationEvent.requestPermission();
-                    if (res === 'granted') {
-                        window.addEventListener('deviceorientation', onDeviceOrientation);
-                        setInputMode('SENSOR');
-                        sensors.needsZero = true;
-                        startGame();
-                    } else {
-                        setInputMode('TOUCH');
-                        startGame();
-                    }
-                } catch (err) {
-                    setInputMode('TOUCH');
-                    startGame();
+        // --- UI & INTERAKTIONS-EVENTS ---
+        const startBtn = document.getElementById('start-sensor-btn');
+        const comboBadge = document.getElementById('combo-badge');
+
+        document.querySelectorAll('.cat-option').forEach(el => {
+            el.addEventListener('click', () => {
+                document.querySelectorAll('.cat-option').forEach(o => o.classList.remove('selected'));
+                el.classList.add('selected');
+                selectedCat = el.dataset.cat;
+
+                if (selectedCat === 'resy') {
+                    startBtn.classList.add('resy-btn');
+                    comboBadge.classList.add('resy-mode');
+                } else {
+                    startBtn.classList.remove('resy-btn');
+                    comboBadge.classList.remove('resy-mode');
                 }
-            } else if ('DeviceOrientationEvent' in window) {
-                window.addEventListener('deviceorientation', onDeviceOrientation);
-                setInputMode('SENSOR');
-                sensors.needsZero = true;
-                startGame();
+                if (!isPlaying) renderScene();
+            });
+        });
 
-                // Auto-Fallback nach 500ms, falls Desktop ohne Gyroskop
-                setTimeout(() => {
-                    if (!sensors.active && state === 'PLAYING') {
-                        setInputMode('TOUCH');
-                    }
-                }, 500);
-            } else {
-                setInputMode('TOUCH');
-                startGame();
+        // Gyroskop-Listener
+        window.addEventListener('deviceorientation', (e) => {
+            if (e.gamma !== null) {
+                rawGamma = e.gamma;
+                sensorDetected = true;
             }
         });
 
-        // Start mit Touch / Desktop
-        btnStartTouch.addEventListener('click', () => {
-            ensureAudio();
-            setInputMode('TOUCH');
-            startGame();
-        });
-
-        function setInputMode(mode) {
-            inputMode = mode;
-            if (mode === 'SENSOR') {
-                inputModeLabel.textContent = 'MODUS: GYRO-SENSOR (NEIGEN)';
-                btnCalibrate.classList.remove('hidden');
-                btnToggleInput.classList.remove('hidden');
-                btnToggleInput.textContent = '⇄ Touch/Maus';
-            } else {
-                inputModeLabel.textContent = 'MODUS: TOUCH-DRAG / MAUS / PFEILE';
-                btnCalibrate.classList.add('hidden');
-                btnToggleInput.classList.remove('hidden');
-                btnToggleInput.textContent = '⇄ Sensor';
-            }
-        }
-
-        btnToggleInput.addEventListener('click', () => {
-            if (inputMode === 'SENSOR') {
-                setInputMode('TOUCH');
-            } else {
-                window.addEventListener('deviceorientation', onDeviceOrientation);
-                sensors.needsZero = true;
-                setInputMode('SENSOR');
-            }
-        });
-
-        btnCalibrate.addEventListener('click', () => {
-            sensors.needsZero = true;
-            phys.angVel *= 0.25;
-        });
-
-        // Touch & Maus Interaktion direkt auf dem Canvas
-        function updatePointerInput(clientX) {
-            const centerX = window.innerWidth / 2;
-            const norm = (clientX - centerX) / (centerX * 0.65);
-            manualInput.pointerNorm = Math.max(-1.1, Math.min(1.1, norm));
-        }
-
+        // Touch-Drag & Maussteuerung
         canvas.addEventListener('pointerdown', (e) => {
-            if (state !== 'PLAYING') return;
-            manualInput.pointerActive = true;
-            updatePointerInput(e.clientX);
+            if (!isPlaying) return;
+            isDragging = true;
+            dragStartX = e.clientX;
         });
 
         window.addEventListener('pointermove', (e) => {
-            if (state !== 'PLAYING') return;
-            // Auf Desktop reagiert auch sanftes Mausbewegen ohne Klicken, wenn TOUCH-Modus aktiv
-            if (inputMode === 'TOUCH' && (manualInput.pointerActive || e.pointerType === 'mouse')) {
-                updatePointerInput(e.clientX);
+            if (!isPlaying) return;
+            if (isDragging) {
+                const deltaX = e.clientX - dragStartX;
+                touchInput = Math.max(-1, Math.min(1, deltaX / 110));
+            } else if (controlMode === 'touch' && e.pointerType === 'mouse') {
+                const centerX = window.innerWidth / 2;
+                touchInput = Math.max(-1, Math.min(1, (e.clientX - centerX) / (centerX * 0.65)));
             }
         });
 
         window.addEventListener('pointerup', () => {
-            manualInput.pointerActive = false;
+            isDragging = false;
+            touchInput = 0;
         });
 
-        // Tastatur (Pfeiltasten / A & D)
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') manualInput.keyLeft = true;
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') manualInput.keyRight = true;
-            if (e.key === ' ' && state === 'GAMEOVER') startGame();
+        // Tastatursteuerung
+        const keys = {};
+        window.addEventListener('keydown', e => {
+            keys[e.key] = true;
+            if (e.key === ' ' && !isPlaying && !document.getElementById('gameover-overlay').classList.contains('hidden')) {
+                startGame();
+            }
+        });
+        window.addEventListener('keyup', e => keys[e.key] = false);
+
+        // Start mit Handy-Gyroskop
+        document.getElementById('start-sensor-btn').addEventListener('click', async () => {
+            sfx.init();
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                try {
+                    const perm = await DeviceOrientationEvent.requestPermission();
+                    controlMode = (perm === 'granted') ? 'sensor' : 'touch';
+                } catch (err) {
+                    controlMode = 'touch';
+                }
+            } else {
+                controlMode = (window.DeviceOrientationEvent) ? 'sensor' : 'touch';
+            }
+            zeroGamma = rawGamma;
+            startGame();
         });
 
-        window.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') manualInput.keyLeft = false;
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') manualInput.keyRight = false;
+        // Start mit Touch / Maus
+        document.getElementById('start-touch-btn').addEventListener('click', () => {
+            sfx.init();
+            controlMode = 'touch';
+            startGame();
         });
 
-        // Navigation Buttons
-        btnRestart.addEventListener('click', startGame);
-        btnChangeRider.addEventListener('click', openMenu);
-        btnMenu.addEventListener('click', openMenu);
+        // Nullpunkt kalibrieren
+        document.getElementById('recalibrate-btn').addEventListener('click', () => {
+            zeroGamma = rawGamma;
+            touchInput = 0;
+            angularVelocity *= 0.25;
+            sfx.playTone(620, 'sine', 0.12, 0.07, 880);
+        });
 
-        function openMenu() {
-            state = 'MENU';
-            appBody.classList.remove('critical-state');
-            distractionBanner.classList.add('hidden');
-            modalGameover.classList.add('hidden');
-            modalStart.classList.remove('hidden');
-            updateStatsDisplay();
-        }
+        // Ton umschalten
+        const soundToggleBtn = document.getElementById('sound-toggle-btn');
+        soundToggleBtn.addEventListener('click', () => {
+            sfx.muted = !sfx.muted;
+            soundToggleBtn.textContent = sfx.muted ? '🔇 Stumm' : '🔊 Ton';
+            if (!sfx.muted) {
+                sfx.init();
+                sfx.playTone(540, 'sine', 0.1, 0.06);
+            }
+        });
 
-        // --- SPIELSTART & GAME OVER ---
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            sfx.init();
+            zeroGamma = rawGamma;
+            startGame();
+        });
+
+        document.getElementById('change-cat-btn').addEventListener('click', () => {
+            document.getElementById('gameover-overlay').classList.add('hidden');
+            document.getElementById('start-overlay').classList.remove('hidden');
+        });
+
         function startGame() {
-            state = 'PLAYING';
-            startTime = performance.now();
+            document.getElementById('start-overlay').classList.add('hidden');
+            document.getElementById('gameover-overlay').classList.add('hidden');
+            document.getElementById('alert-banner').classList.remove('visible');
+
+            document.getElementById('control-hint').textContent =
+                controlMode === 'sensor' ? 'Gyro-Sensor (oder Wischen)' : 'Wischen / Maus / Pfeile';
+
+            boardAngle = (Math.random() - 0.5) * 0.06;
+            angularVelocity = 0;
             elapsedTime = 0;
             score = 0;
-            combo = 1.0;
-            currentSweetStreak = 0;
-            maxSweetStreak = 0;
-
-            phys.angle = (Math.random() - 0.5) * 0.035;
-            phys.angVel = 0;
-            phys.rollerNorm = 0;
-            phys.wind = 0;
-            phys.targetWind = 0;
-            phys.catLean = 0;
-            phys.laserActive = false;
-            phys.laserTimer = 5.0; // Erste Ablenkung frühestens nach 5s
-
-            particles = [];
-            manualInput.pointerNorm = 0;
-
-            modalStart.classList.add('hidden');
-            modalGameover.classList.add('hidden');
-            appBody.classList.remove('critical-state');
-            distractionBanner.classList.add('hidden');
-
-            playTone(440, 'triangle', 0.12, 0.12);
-            setTimeout(() => playTone(660, 'triangle', 0.16, 0.12), 70);
+            sweetSpotTime = 0;
+            multiplier = 1.0;
+            windForce = 0;
+            laserActive = false;
+            nextEventTime = 4.5;
+            isPlaying = true;
+            lastFrameTime = performance.now();
+            requestAnimationFrame(gameLoop);
         }
 
         function triggerGameOver() {
-            state = 'GAMEOVER';
-            appBody.classList.remove('critical-state');
-            distractionBanner.classList.add('hidden');
+            isPlaying = false;
+            sfx.playCrash();
+            if (navigator.vibrate) try { navigator.vibrate([120, 50, 180]); } catch (e) {}
 
-            playTone(180, 'sawtooth', 0.25, 0.15);
-            setTimeout(() => playTone(120, 'sawtooth', 0.35, 0.15), 110);
-            if ('vibrate' in navigator) try { navigator.vibrate([100, 40, 160]); } catch (e) {}
-
-            spawnImpactSparks();
-
-            const rider = RIDERS[selectedRiderKey];
-            const finalPts = Math.floor(score);
-            const rStats = stats[selectedRiderKey];
-
-            let isRecord = false;
-            if (finalPts > rStats.bestScore) {
-                rStats.bestScore = finalPts;
-                isRecord = true;
-            }
-            if (elapsedTime > rStats.bestTime) rStats.bestTime = elapsedTime;
-            if (maxSweetStreak > rStats.bestStreak) rStats.bestStreak = maxSweetStreak;
-
-            localStorage.setItem('bb_cat_stats_v1', JSON.stringify(stats));
-
-            document.getElementById('go-title').textContent = `${rider.name === 'CORA' ? 'Cora' : 'Resy'} ist abgerutscht!`;
-            document.getElementById('go-score').textContent = finalPts;
-            document.getElementById('go-time').textContent = elapsedTime.toFixed(1) + 's';
-            document.getElementById('go-streak').textContent = maxSweetStreak.toFixed(1) + 's';
-
-            const recBanner = document.getElementById('go-record-banner');
-            if (isRecord && finalPts > 0) {
-                document.getElementById('go-record-rider').textContent = rider.name;
-                recBanner.classList.remove('hidden');
-            } else {
-                recBanner.classList.add('hidden');
+            if (elapsedTime > bestTime) {
+                bestTime = elapsedTime;
+                localStorage.setItem('bb_rm_best_time', bestTime.toFixed(1));
             }
 
-            setTimeout(() => {
-                modalGameover.classList.remove('hidden');
-            }, 380);
+            document.getElementById('final-score').textContent = Math.floor(score);
+            document.getElementById('best-time').textContent = bestTime.toFixed(1) + 's';
+            document.getElementById('gameover-reason').textContent =
+                `${CAT_STATS[selectedCat].name} wurde nach ${elapsedTime.toFixed(1)}s ins Portal gesaugt!`;
+            document.getElementById('gameover-overlay').classList.remove('hidden');
         }
 
-        // --- PHYSIK & GAMEPLAY LOOP ---
-        function update(dt) {
-            if (state !== 'PLAYING') return;
+        // --- SPIELSCHLEIFE & PHYSIK ---
+        let lastFrameTime = performance.now();
 
-            const rider = RIDERS[selectedRiderKey];
-            elapsedTime = (performance.now() - startTime) / 1000;
-            const difficulty = 1 + elapsedTime * 0.038;
+        function gameLoop(now) {
+            if (!isPlaying) return;
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
 
-            // 1. Steuerungseingabe lesen (-1 bis +1)
-            let userSteer = 0;
-            if (inputMode === 'SENSOR' && sensors.active) {
-                const isLandscape = window.innerWidth > window.innerHeight;
-                const deg = isLandscape 
-                    ? (sensors.beta - sensors.offsetBeta) 
-                    : (sensors.gamma - sensors.offsetGamma);
-                userSteer = Math.max(-1.25, Math.min(1.25, deg / 24));
+            updatePhysics(dt);
+            renderScene();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updatePhysics(dt) {
+            elapsedTime += dt;
+            const stats = CAT_STATS[selectedCat];
+            const difficultyScale = 1 + Math.min(1.4, elapsedTime * 0.022);
+
+            // Eingabewert ermitteln (-1 bis +1)
+            let input = 0;
+            if (controlMode === 'sensor' && sensorDetected) {
+                const diff = rawGamma - zeroGamma;
+                input = Math.max(-1, Math.min(1, diff / 24));
             } else {
-                if (manualInput.keyLeft) userSteer = -0.9;
-                else if (manualInput.keyRight) userSteer = 0.9;
-                else userSteer = manualInput.pointerNorm;
+                input = touchInput;
+            }
+            if (isDragging) input = touchInput;
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) input = -0.85;
+            if (keys['ArrowRight'] || keys['d'] || keys['D']) input = 0.85;
+
+            // Plumbus-Laser Ablenkung auslösen
+            if (elapsedTime >= nextEventTime && !laserActive) {
+                laserActive = true;
+                laserSide = Math.random() < 0.5 ? -1 : 1;
+                laserTimer = 3.2;
+                sfx.playLaser();
+                document.getElementById('alert-banner').classList.add('visible');
             }
 
-            // 2. Seitenwind-Simulation (ab 3 Sekunden)
-            if (elapsedTime > 3) {
-                if (Math.random() < 0.018 * difficulty) {
-                    const maxW = Math.min(0.55, 0.14 + elapsedTime * 0.008);
-                    phys.targetWind = (Math.random() - 0.5) * 2 * maxW;
+            let laserPull = 0;
+            if (laserActive) {
+                laserTimer -= dt;
+                laserPull = laserSide * 0.00056 * stats.distractionSensitivity * difficultyScale;
+                if (laserTimer <= 0) {
+                    laserActive = false;
+                    nextEventTime = elapsedTime + Math.max(3.5, 7.5 - elapsedTime * 0.08);
+                    document.getElementById('alert-banner').classList.remove('visible');
                 }
             }
-            phys.wind += (phys.targetWind - phys.wind) * dt * 2.2;
 
-            // 3. Laserpunkt / Gewichtsverlagerungs-Events (ab 6 Sekunden)
-            phys.laserTimer -= dt;
-            if (!phys.laserActive && phys.laserTimer <= 0 && elapsedTime > 6) {
-                phys.laserActive = true;
-                phys.laserSide = Math.random() > 0.5 ? 1 : -1;
-                phys.laserTimer = 2.6; // Dauer der Ablenkung
-                distractionBanner.classList.remove('hidden');
-                distractionText.textContent = phys.laserSide > 0 
-                    ? 'LASERPUNKT RECHTS! GEGENHALTEN!' 
-                    : 'LASERPUNKT LINKS! GEGENHALTEN!';
-                playTone(740, 'sine', 0.12, 0.08);
-            } else if (phys.laserActive && phys.laserTimer <= 0) {
-                phys.laserActive = false;
-                phys.laserTimer = Math.max(4.5, 9.0 - elapsedTime * 0.1);
-                distractionBanner.classList.add('hidden');
-            }
+            // Dynamischer Seitenwind
+            windForce = Math.sin(elapsedTime * 1.15) * 0.00028 * difficultyScale;
 
-            // Katze lehnt sich Richtung Laserpunkt + reagiert auf Ausgleichsbewegung
-            const targetCatLean = phys.laserActive 
-                ? (phys.laserSide * 0.65 * rider.weightShiftFactor) 
-                : (-userSteer * 0.35);
-            phys.catLean += (targetCatLean - phys.catLean) * dt * 6;
+            // Invertiertes Pendel
+            const gravityTorque = Math.sin(boardAngle) * stats.gravity * difficultyScale;
+            const playerTorque = input * stats.controlPower;
 
-            // 4. Drehmoment & Brett-Physik
-            const gravityTorque = Math.sin(phys.angle) * rider.gravityScale * difficulty;
-            const playerTorque = userSteer * rider.responseSpeed;
-            const catShiftTorque = phys.catLean * 0.65;
-            const microNoise = (Math.random() - 0.5) * 0.04 * difficulty;
+            angularVelocity += (gravityTorque + playerTorque + windForce + laserPull);
+            angularVelocity *= stats.damping;
+            boardAngle += angularVelocity;
 
-            const angularAcc = gravityTorque + playerTorque + phys.wind + catShiftTorque + microNoise;
-
-            phys.angVel += angularAcc * dt;
-            phys.angVel *= Math.pow(rider.damping, dt * 60);
-            phys.angle += phys.angVel * dt;
-
-            // Rolle bewegt sich unter dem Brett mit
-            phys.rollerNorm = Math.max(-1, Math.min(1, phys.angle / phys.maxAngle));
-
-            // 5. Sweet-Spot (±3°) & Combo-Berechnung
-            const inSweetSpot = Math.abs(phys.angle) <= phys.sweetAngle;
-            if (inSweetSpot) {
-                currentSweetStreak += dt;
-                if (currentSweetStreak > maxSweetStreak) maxSweetStreak = currentSweetStreak;
-                combo = Math.min(5.0, 1.0 + Math.floor(currentSweetStreak / 2) * 0.5);
-            } else {
-                currentSweetStreak = 0;
-                combo = 1.0;
-            }
-
-            // Punkte pro Sekunde * Combo
-            score += (dt * 100) * combo;
-
-            // 6. HUD & Gefahrenzone aktualisieren
-            updateHUD(inSweetSpot);
-
-            const dangerRatio = Math.abs(phys.angle) / phys.maxAngle;
-            if (dangerRatio > 0.74) {
-                appBody.classList.add('critical-state');
-                const nowSec = performance.now() / 1000;
-                if (nowSec - lastBeepTime > 0.32) {
-                    playTone(580, 'square', 0.05, 0.05);
-                    lastBeepTime = nowSec;
+            // Sweet-Spot (±3°) & Multiplikator
+            if (Math.abs(boardAngle) <= SWEET_SPOT) {
+                sweetSpotTime += dt;
+                const newMult = Math.min(5.0, 1.0 + Math.floor(sweetSpotTime / 2.2) * 0.5);
+                if (newMult > multiplier) {
+                    multiplier = newMult;
+                    sfx.playComboUp(multiplier);
+                }
+                if (Math.random() < 0.35) {
+                    slimeDrops.push({
+                        x: (window.innerWidth / 2) + (Math.random() - 0.5) * 180,
+                        y: window.innerHeight * 0.72,
+                        vx: (Math.random() - 0.5) * 2,
+                        vy: -Math.random() * 2.5 - 1,
+                        life: 1.0,
+                        color: stats.accent
+                    });
                 }
             } else {
-                appBody.classList.remove('critical-state');
+                sweetSpotTime = Math.max(0, sweetSpotTime - dt * 1.5);
+                if (Math.abs(boardAngle) > SWEET_SPOT * 2.5) {
+                    multiplier = 1.0;
+                }
             }
 
-            // 7. Wipeout Check
-            if (Math.abs(phys.angle) >= phys.maxAngle) {
-                phys.angle = Math.sign(phys.angle) * phys.maxAngle;
+            score += (10 * multiplier * dt);
+
+            // Partikel aktualisieren
+            for (let i = slimeDrops.length - 1; i >= 0; i--) {
+                const p = slimeDrops[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 1.6;
+                if (p.life <= 0) slimeDrops.splice(i, 1);
+            }
+
+            // HUD aktualisieren
+            document.getElementById('score-display').textContent = Math.floor(score);
+            document.getElementById('time-display').textContent = elapsedTime.toFixed(1) + 's';
+            comboBadge.textContent = `${multiplier.toFixed(1)}x PORTAL-FLOW`;
+
+            const bubblePct = 50 + (boardAngle / MAX_ANGLE) * 46;
+            const bubbleEl = document.getElementById('level-bubble');
+            bubbleEl.style.left = `${Math.max(4, Math.min(96, bubblePct))}%`;
+            bubbleEl.style.background = Math.abs(boardAngle) <= SWEET_SPOT ? stats.accent : '#ffffff';
+
+            if (Math.abs(boardAngle) >= MAX_ANGLE) {
                 triggerGameOver();
             }
         }
 
-        function updateHUD(inSweetSpot) {
-            hudTime.textContent = elapsedTime.toFixed(1).padStart(4, '0') + 's';
-            hudScore.textContent = Math.floor(score);
-            hudCombo.textContent = combo.toFixed(1) + 'x';
+        // --- SCI-FI SZENE RENDERN ---
+        function drawSwirlingPortal(centerX, floorY, widthSpan, time) {
+            ctx.save();
+            ctx.translate(centerX, floorY + 18);
 
-            if (combo > 1.0) {
-                hudCombo.className = 'text-xl sm:text-2xl font-mono font-extrabold text-amber-400 tabular-nums';
-                comboBox.classList.add('border-amber-500/50');
-            } else {
-                hudCombo.className = 'text-xl sm:text-2xl font-mono font-extrabold text-slate-500 tabular-nums';
-                comboBox.classList.remove('border-amber-500/50');
-            }
+            const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, widthSpan * 0.65);
+            glow.addColorStop(0, 'rgba(57, 255, 20, 0.55)');
+            glow.addColorStop(0.5, 'rgba(166, 255, 0, 0.2)');
+            glow.addColorStop(1, 'rgba(7, 4, 18, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, widthSpan * 0.65, 42, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-            const deg = (phys.angle * 180 / Math.PI);
-            hudAngle.textContent = (deg >= 0 ? '+' : '') + deg.toFixed(1) + '°';
-
-            const windPct = Math.round((phys.wind / 0.55) * 100);
-            hudWind.textContent = `WIND: ${windPct > 0 ? '+' : ''}${windPct}%`;
-
-            // Marker-Position in der Wasserwaage
-            const norm = Math.max(-1, Math.min(1, phys.angle / phys.maxAngle));
-            tiltMarker.style.left = `${50 + norm * 45}%`;
-
-            if (inSweetSpot) {
-                hudEventStatus.textContent = '● SWEET SPOT AKTIV';
-                hudEventStatus.className = 'font-bold tracking-wider uppercase text-emerald-400';
-                tiltMarker.className = 'absolute top-1 bottom-1 w-2.5 rounded-sm bg-emerald-400 shadow-[0_0_10px_#34d399] -translate-x-1/2';
-            } else if (Math.abs(norm) < 0.72) {
-                hudEventStatus.textContent = '○ AUSGLEICHEN';
-                hudEventStatus.className = 'font-bold tracking-wider uppercase text-amber-400';
-                tiltMarker.className = 'absolute top-1 bottom-1 w-2.5 rounded-sm bg-amber-400 shadow-[0_0_10px_#fbbf24] -translate-x-1/2';
-            } else {
-                hudEventStatus.textContent = '▲ KRITISCHE NEIGUNG';
-                hudEventStatus.className = 'font-bold tracking-wider uppercase text-rose-500';
-                tiltMarker.className = 'absolute top-1 bottom-1 w-2.5 rounded-sm bg-rose-500 shadow-[0_0_12px_#f43f5e] -translate-x-1/2';
-            }
-        }
-
-        // --- PARTIKEL SYSTEM ---
-        function spawnImpactSparks() {
-            const cx = W / 2;
-            const floorY = H * 0.78;
-            const halfBoard = Math.min(W * 0.4, 220);
-            const hitX = cx + Math.sign(phys.angle) * halfBoard;
-
-            for (let i = 0; i < 28; i++) {
-                particles.push({
-                    x: hitX,
-                    y: floorY,
-                    vx: (Math.random() - 0.5) * 320,
-                    vy: -Math.random() * 260 - 50,
-                    r: Math.random() * 4 + 1.5,
-                    alpha: 1,
-                    color: Math.random() > 0.4 ? '#34d399' : '#f59e0b'
-                });
-            }
-        }
-
-        function drawParticles(dt) {
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx * dt;
-                p.y += p.vy * dt;
-                p.vy += 580 * dt;
-                p.alpha -= dt * 1.5;
-
-                if (p.alpha <= 0) {
-                    particles.splice(i, 1);
-                    continue;
-                }
+            const ringColors = ['#090514', '#166534', '#39ff14', '#a6ff00', '#ffffff'];
+            for (let r = 4; r >= 0; r--) {
+                const rx = (widthSpan * 0.52) * ((r + 1) / 5);
+                const ry = 22 * ((r + 1) / 5);
                 ctx.save();
-                ctx.globalAlpha = p.alpha;
-                ctx.fillStyle = p.color;
+                ctx.rotate(Math.sin(time * 2 + r) * 0.04);
+                ctx.fillStyle = ringColors[4 - r];
+                ctx.strokeStyle = '#090514';
+                ctx.lineWidth = 2.5;
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.stroke();
                 ctx.restore();
             }
+
+            for (let i = 0; i < 8; i++) {
+                const angle = time * 1.8 + (i * Math.PI / 4);
+                const bx = Math.cos(angle) * (widthSpan * 0.44);
+                const by = Math.sin(angle) * 14;
+                ctx.fillStyle = i % 2 === 0 ? '#39ff14' : '#a6ff00';
+                ctx.strokeStyle = '#090514';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(bx, by, 5 + Math.sin(time * 4 + i) * 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.restore();
         }
 
-        // --- VEKTOR-ILLUSTRATIONEN: CORA & RESY AUF DEM BOARD ---
-        function drawCatRider(catKey, lean, boardAngle) {
-            const isCora = catKey === 'cora';
-            
-            // Farben je nach Katze
-            const furMain = isCora ? '#18181b' : '#785a46';      // Tiefschwarz vs. Warmes Braun-Grau
-            const furSecondary = isCora ? '#27272a' : '#574031'; // Dunklere Tigerstreifen / Schattierung
-            const furWhite = '#f8fafc';                          // Weißer Latz & Pfoten
-            const eyeColor = isCora ? '#a3e635' : '#fbbf24';     // Neongrün (Cora) vs. Bernstein (Resy)
-            const bandColor = isCora ? '#10b981' : '#f59e0b';    // Sport-Stirnband / Armband Akzent
+        function renderScene() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const stats = CAT_STATS[selectedCat];
 
-            ctx.save();
-            // Katze lehnt sich aktiv auf dem Brett, um die Balance zu halten
-            const counterTilt = -boardAngle * 0.55 + lean * 0.25;
-            ctx.rotate(counterTilt);
+            // Deep Space Hintergrund
+            const bgGrad = ctx.createRadialGradient(w / 2, h * 0.4, 20, w / 2, h / 2, Math.max(w, h) * 0.8);
+            bgGrad.addColorStop(0, '#1e0b3b');
+            bgGrad.addColorStop(0.55, '#0d061f');
+            bgGrad.addColorStop(1, '#05020d');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
 
-            // 1. Dynamischer Katzenschwanz (balanciert entgegengesetzt!)
+            // Ringplanet im Hintergrund
             ctx.save();
-            const tailSwing = Math.sin(performance.now() * 0.006) * 0.15 - (boardAngle * 1.8) - (lean * 0.8);
-            ctx.translate(-18, -32);
-            ctx.rotate(tailSwing);
-            ctx.strokeStyle = furMain;
-            ctx.lineWidth = 9;
-            ctx.lineCap = 'round';
+            ctx.translate(w * 0.82, h * 0.22);
+            ctx.fillStyle = '#ff2a85';
+            ctx.strokeStyle = '#090514';
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.quadraticCurveTo(-28, -18, -22, -48);
+            ctx.arc(0, 0, 28, 0, Math.PI * 2);
+            ctx.fill();
             ctx.stroke();
-            // Weiße Schwanzspitze
-            ctx.strokeStyle = furWhite;
-            ctx.lineWidth = 8.5;
+
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.moveTo(-23, -38);
-            ctx.lineTo(-22, -48);
+            ctx.ellipse(0, 0, 48, 11, -0.35, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
 
-            // 2. Hinterbeine (breiter Surfer-/Skater-Stand auf dem Brett)
-            ctx.fillStyle = furMain;
-            // Linkes Bein
-            ctx.beginPath();
-            ctx.roundRect(-24, -36, 12, 34, 6);
-            ctx.fill();
-            // Rechtes Bein
-            ctx.beginPath();
-            ctx.roundRect(12, -36, 12, 34, 6);
-            ctx.fill();
+            // Funkelnde Neon-Sterne
+            stars.forEach(s => {
+                const sx = s.x * w;
+                const sy = ((s.y + elapsedTime * s.speed * 0.1) % 1) * h;
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
 
-            // Weiße Pfoten / Söckchen auf dem Grip-Tape
-            ctx.fillStyle = furWhite;
-            ctx.beginPath();
-            ctx.roundRect(-26, -9, 15, 9, 4);
-            ctx.roundRect(11, -9, 15, 9, 4);
-            ctx.fill();
+            const centerX = w / 2;
+            const floorY = h * 0.74;
+            const rollerRadius = 27;
+            const boardWidth = Math.min(315, w * 0.80);
+            const boardHeight = 16;
 
-            // 3. Oberkörper (athletischer Stand)
-            ctx.fillStyle = furMain;
-            ctx.beginPath();
-            ctx.roundRect(-21, -78, 42, 48, 18);
-            ctx.fill();
+            // Säure-Portal unter dem Board
+            drawSwirlingPortal(centerX, floorY, boardWidth * 1.25, elapsedTime);
 
-            // Weißer Brustlatz / Bauch
-            ctx.fillStyle = furWhite;
-            ctx.beginPath();
-            ctx.ellipse(0, -54, 13, 21, 0, 0, Math.PI * 2);
-            ctx.fill();
+            // Plumbus-Laserstrahl & Punkt
+            if (laserActive) {
+                const laserX = centerX + laserSide * (boardWidth * 0.52);
+                const laserY = floorY - 8;
 
-            // Tigerstreifen für Resy am Körper
-            if (!isCora) {
-                ctx.strokeStyle = furSecondary;
+                ctx.strokeStyle = 'rgba(255, 42, 95, 0.45)';
                 ctx.lineWidth = 3;
-                ctx.lineCap = 'round';
                 ctx.beginPath();
-                ctx.moveTo(-20, -64); ctx.lineTo(-13, -62);
-                ctx.moveTo(-20, -54); ctx.lineTo(-14, -53);
-                ctx.moveTo(20, -64);  ctx.lineTo(13, -62);
-                ctx.moveTo(20, -54);  ctx.lineTo(14, -53);
-                ctx.stroke();
-            }
-
-            // 4. Ausgestreckte Balance-Arme
-            const armBalanceAngle = -boardAngle * 1.4;
-            
-            // Linker Arm
-            ctx.save();
-            ctx.translate(-19, -68);
-            ctx.rotate(-0.35 + armBalanceAngle);
-            ctx.fillStyle = furMain;
-            ctx.beginPath();
-            ctx.roundRect(-26, -5, 28, 10, 5);
-            ctx.fill();
-            // Weiße Pfote
-            ctx.fillStyle = furWhite;
-            ctx.beginPath();
-            ctx.arc(-26, 0, 6, 0, Math.PI * 2);
-            ctx.fill();
-            // Sport-Schweißband
-            ctx.fillStyle = bandColor;
-            ctx.fillRect(-19, -5.5, 5, 11);
-            ctx.restore();
-
-            // Rechter Arm
-            ctx.save();
-            ctx.translate(19, -68);
-            ctx.rotate(0.35 + armBalanceAngle);
-            ctx.fillStyle = furMain;
-            ctx.beginPath();
-            ctx.roundRect(-2, -5, 28, 10, 5);
-            ctx.fill();
-            // Weiße Pfote
-            ctx.fillStyle = furWhite;
-            ctx.beginPath();
-            ctx.arc(26, 0, 6, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            // 5. Kopf & Ausdruck (fokussierter Blick)
-            ctx.save();
-            ctx.translate(lean * 4, -92);
-
-            // Ohren
-            ctx.fillStyle = furMain;
-            // Linkes Ohr
-            ctx.beginPath();
-            ctx.moveTo(-20, -10);
-            ctx.lineTo(-24, -32);
-            ctx.lineTo(-6, -20);
-            ctx.closePath();
-            ctx.fill();
-            // Rechtes Ohr
-            ctx.beginPath();
-            ctx.moveTo(20, -10);
-            ctx.lineTo(24, -32);
-            ctx.lineTo(6, -20);
-            ctx.closePath();
-            ctx.fill();
-
-            // Innenohren
-            ctx.fillStyle = '#f472b6';
-            ctx.beginPath();
-            ctx.moveTo(-18, -12); ctx.lineTo(-21, -26); ctx.lineTo(-9, -18); ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(18, -12);  ctx.lineTo(21, -26);  ctx.lineTo(9, -18);  ctx.fill();
-
-            // Kopfform
-            ctx.fillStyle = furMain;
-            ctx.beginPath();
-            ctx.ellipse(0, -4, 24, 20, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Weiße Gesichtszeichnung (Tuxedo-Blesse bei Cora / Schnauze bei Resy)
-            ctx.fillStyle = furWhite;
-            ctx.beginPath();
-            ctx.moveTo(0, -14);
-            ctx.lineTo(-13, 8);
-            ctx.quadraticCurveTo(0, 15, 13, 8);
-            ctx.closePath();
-            ctx.fill();
-
-            // Stirnband (Skate-/Sport-Style)
-            ctx.fillStyle = bandColor;
-            ctx.beginPath();
-            ctx.roundRect(-23, -17, 46, 5, 2);
-            ctx.fill();
-
-            // Tiger-Muster auf Resys Stirn
-            if (!isCora) {
-                ctx.strokeStyle = furSecondary;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(-5, -21); ctx.lineTo(-3, -18);
-                ctx.moveTo(0, -22);  ctx.lineTo(0, -18);
-                ctx.moveTo(5, -21);  ctx.lineTo(3, -18);
-                ctx.stroke();
-            }
-
-            // Augen (fokussiert, schauen leicht in Neigungsrichtung oder zum Laserpunkt)
-            const lookX = phys.laserActive ? phys.laserSide * 2.5 : (boardAngle * 4);
-            ctx.fillStyle = eyeColor;
-            ctx.beginPath();
-            ctx.ellipse(-9, -4, 4.5, 5, 0, 0, Math.PI * 2);
-            ctx.ellipse(9, -4, 4.5, 5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Pupillen
-            ctx.fillStyle = '#090d16';
-            ctx.beginPath();
-            ctx.ellipse(-9 + lookX, -4, 2, 3.5, 0, 0, Math.PI * 2);
-            ctx.ellipse(9 + lookX, -4, 2, 3.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Rosa Näschen & entschlossener Mund
-            ctx.fillStyle = '#fb7185';
-            ctx.beginPath();
-            ctx.arc(0, 3, 2.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(-4, 7);
-            ctx.quadraticCurveTo(0, 5, 4, 7);
-            ctx.stroke();
-
-            ctx.restore();
-            ctx.restore();
-        }
-
-        // --- SZENE RENDERN ---
-        function drawScene() {
-            ctx.clearRect(0, 0, W, H);
-
-            const cx = W / 2;
-            const floorY = H * 0.78;
-            const rider = RIDERS[selectedRiderKey];
-
-            // 1. Boden-Plattform / Skate-Matte
-            const matW = Math.min(W * 0.92, 640);
-            ctx.fillStyle = '#1e293b';
-            ctx.beginPath();
-            ctx.roundRect(cx - matW / 2, floorY, matW, 12, 6);
-            ctx.fill();
-
-            // Neon-Akzentlinie auf der Matte
-            ctx.fillStyle = rider.accentColor;
-            ctx.globalAlpha = 0.45;
-            ctx.fillRect(cx - matW * 0.35, floorY, matW * 0.7, 2);
-            ctx.globalAlpha = 1.0;
-
-            // 2. Wind-Partikel / Linien im Hintergrund
-            if (state === 'PLAYING' && Math.abs(phys.wind) > 0.05) {
-                const dir = Math.sign(phys.wind);
-                const alpha = Math.min(0.6, Math.abs(phys.wind) * 1.4);
-                const shift = (performance.now() * 0.45 * dir) % 140;
-                ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
-                ctx.lineWidth = 2;
-                ctx.lineCap = 'round';
-                for (let i = 0; i < 4; i++) {
-                    const yLine = floorY - 90 - i * 38;
-                    const xLine = cx - 120 + shift + i * 35;
-                    ctx.beginPath();
-                    ctx.moveTo(xLine, yLine);
-                    ctx.lineTo(xLine + 50 * dir, yLine);
-                    ctx.stroke();
-                }
-            }
-
-            // 3. Laserpunkt-Visualisierung (wenn Ablenkung aktiv)
-            if (state === 'PLAYING' && phys.laserActive) {
-                const laserX = cx + phys.laserSide * Math.min(W * 0.36, 210);
-                const laserY = floorY - 35 + Math.sin(performance.now() * 0.015) * 8;
-                
-                // Laserstrahl von oben
-                ctx.strokeStyle = 'rgba(244, 63, 94, 0.25)';
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.moveTo(cx, 0);
+                ctx.moveTo(laserSide > 0 ? w : 0, 0);
                 ctx.lineTo(laserX, laserY);
                 ctx.stroke();
 
-                // Glühender Laserpunkt
-                ctx.fillStyle = '#f43f5e';
-                ctx.shadowColor = '#f43f5e';
-                ctx.shadowBlur = 15;
+                const grad = ctx.createRadialGradient(laserX, laserY, 2, laserX, laserY, 22);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.35, '#ff2a85');
+                grad.addColorStop(1, 'rgba(255, 42, 95, 0)');
+                ctx.fillStyle = grad;
                 ctx.beginPath();
-                ctx.arc(laserX, laserY, 6, 0, Math.PI * 2);
+                ctx.arc(laserX, laserY, 22, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.shadowBlur = 0;
             }
 
-            // 4. Korkrolle (Roller)
-            const rollerR = Math.max(24, Math.min(36, W * 0.07));
-            const maxRollTravel = Math.min(W * 0.16, 85);
-            const rollerX = cx + phys.rollerNorm * maxRollTravel;
-            const rollerY = floorY - rollerR;
+            // Plasma-Kern-Rolle
+            const rollerX = centerX + Math.sin(boardAngle) * 44;
+            const rollerY = floorY - rollerRadius;
 
             ctx.save();
             ctx.translate(rollerX, rollerY);
-            ctx.rotate(phys.rollerNorm * 2.4);
+            ctx.rotate(boardAngle * 2.8);
 
-            const corkGrad = ctx.createRadialGradient(-rollerR * 0.25, -rollerR * 0.25, 3, 0, 0, rollerR);
-            corkGrad.addColorStop(0, '#d97706');
-            corkGrad.addColorStop(0.65, '#92400e');
-            corkGrad.addColorStop(1, '#451a03');
-
-            ctx.fillStyle = corkGrad;
+            ctx.fillStyle = '#2e1a5e';
+            ctx.strokeStyle = '#090514';
+            ctx.lineWidth = 3.5;
             ctx.beginPath();
-            ctx.arc(0, 0, rollerR, 0, Math.PI * 2);
+            ctx.arc(0, 0, rollerRadius, 0, Math.PI * 2);
             ctx.fill();
-
-            // Technischer Kern-Ring der Rolle
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(0, 0, rollerR * 0.62, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Rotations-Punkte
-            ctx.fillStyle = rider.accentColor;
-            for (let i = 0; i < 4; i++) {
-                const a = (i * Math.PI) / 2;
-                ctx.beginPath();
-                ctx.arc(Math.cos(a) * rollerR * 0.62, Math.sin(a) * rollerR * 0.62, 2.5, 0, Math.PI * 2);
-                ctx.fill();
-            }
+            ctx.fillStyle = stats.accent;
+            ctx.beginPath();
+            ctx.arc(0, 0, rollerRadius * 0.62, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#090514';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-rollerRadius + 3, 0); ctx.lineTo(rollerRadius - 3, 0);
+            ctx.moveTo(0, -rollerRadius + 3); ctx.lineTo(0, rollerRadius - 3);
+            ctx.stroke();
             ctx.restore();
 
-            // 5. Balance Board (Deck) + Katze darauf
-            const boardW = Math.min(W * 0.82, 460);
-            const boardH = 16;
-            const contactX = rollerX + Math.sin(phys.angle) * rollerR;
-            const contactY = rollerY - Math.cos(phys.angle) * rollerR;
+            // Sci-Fi Hover Balance Board
+            const pivotX = rollerX;
+            const pivotY = rollerY - rollerRadius - boardHeight / 2;
 
             ctx.save();
-            ctx.translate(contactX, contactY);
-            ctx.rotate(phys.angle);
+            ctx.translate(pivotX, pivotY);
+            ctx.rotate(boardAngle);
 
-            const deckSlide = -phys.rollerNorm * (boardW * 0.15);
-
-            // Board-Deck (Ahorn/Walnuss mit dunklem Grip-Tape)
-            const deckGrad = ctx.createLinearGradient(0, -boardH, 0, 0);
-            deckGrad.addColorStop(0, '#eab308');
-            deckGrad.addColorStop(0.5, '#b45309');
-            deckGrad.addColorStop(1, '#78350f');
+            const deckGrad = ctx.createLinearGradient(-boardWidth / 2, 0, boardWidth / 2, 0);
+            deckGrad.addColorStop(0, '#b026ff');
+            deckGrad.addColorStop(0.5, '#00f0ff');
+            deckGrad.addColorStop(1, '#b026ff');
 
             ctx.fillStyle = deckGrad;
+            ctx.strokeStyle = '#090514';
+            ctx.lineWidth = 3.5;
             ctx.beginPath();
-            ctx.roundRect(-boardW / 2 + deckSlide, -boardH, boardW, boardH, 8);
+            ctx.roundRect(-boardWidth / 2, -boardHeight / 2, boardWidth, boardHeight, 8);
             ctx.fill();
+            ctx.stroke();
 
-            // Grip-Tape Oberseite
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(-boardW * 0.42 + deckSlide, -boardH, boardW * 0.84, 4);
+            // Neon-Grip-Streifen
+            ctx.fillStyle = Math.abs(boardAngle) <= SWEET_SPOT ? '#39ff14' : '#ffe600';
+            ctx.fillRect(-boardWidth * 0.35, -boardHeight / 2 + 2, boardWidth * 0.7, 4);
 
-            // Neon-Streifen an den Board-Spitzen
-            ctx.fillStyle = rider.accentColor;
-            ctx.fillRect(-boardW * 0.42 + deckSlide, -boardH, 16, 4);
-            ctx.fillRect(boardW * 0.42 - 16 + deckSlide, -boardH, 16, 4);
+            // Anti-Grav-Stopper an den Brettenden
+            ctx.fillStyle = '#ff2a85';
+            ctx.beginPath();
+            ctx.roundRect(-boardWidth / 2 + 12, boardHeight / 2 - 1, 14, 8, 3);
+            ctx.roundRect(boardWidth / 2 - 26, boardHeight / 2 - 1, 14, 8, 3);
+            ctx.fill();
+            ctx.stroke();
 
-            // Stopper-Blöcke unter dem Board
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(-boardW * 0.36 + deckSlide - 5, 0, 10, 6);
-            ctx.fillRect(boardW * 0.36 + deckSlide - 5, 0, 10, 6);
-
-            // 6. Katze (Cora oder Resy) direkt auf dem Deck zeichnen
-            ctx.save();
-            ctx.translate(deckSlide + phys.catLean * 18, -boardH);
-            drawCatRider(selectedRiderKey, phys.catLean, phys.angle);
-            ctx.restore();
+            // Cora oder Resy auf das Brett zeichnen
+            ctx.translate(0, -boardHeight / 2);
+            ctx.scale(1.38, 1.38);
+            drawCartoonCat(ctx, selectedCat, boardAngle, laserActive ? laserSide : 0, elapsedTime);
 
             ctx.restore();
+
+            // Sweet-Spot Schleimfunken
+            slimeDrops.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.strokeStyle = '#090514';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            });
         }
 
-        // --- HAUPTSCHLEIFE ---
-        let lastTime = performance.now();
-        function loop(now) {
-            const dt = Math.min(0.05, (now - lastTime) / 1000);
-            lastTime = now;
-
-            update(dt);
-            drawScene();
-            drawParticles(dt);
-
-            requestAnimationFrame(loop);
-        }
-
-        window.onload = () => {
+        window.onload = function() {
             resize();
-            requestAnimationFrame(loop);
+            renderScene();
         };
     </script>
 </body>
